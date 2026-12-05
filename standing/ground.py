@@ -25,6 +25,7 @@ Why level 10 (THEORY.md, section 5)
 """
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Mapping
 
 import burin
@@ -35,43 +36,48 @@ REGION_LEVEL = 5
 SQUARE_HA: float = burin.cell_area_m2(LEVEL) / 1e4
 REGION_KM2: float = burin.cell_area_m2(REGION_LEVEL) / 1e6
 
+FINE_LEVEL = LEVEL + 2
+"""Small polygons are measured on cells two levels finer: 81 to a square, about 17 m across."""
+FINE_PER_SQUARE = 9 ** (FINE_LEVEL - LEVEL)
+
 Polygon = Mapping[str, object]
 """A GeoJSON Polygon or MultiPolygon geometry, longitude then latitude."""
 
 
 def name(square: int) -> str:
     """The text name of a square or of a region: 36764744538 is "O4805315303"."""
-    raise NotImplementedError
+    return burin.cid_to_suid(int(square))
 
 
 def number(text: str) -> int:
     """The number of a square from its text name. The inverse of `name`."""
-    raise NotImplementedError
+    return int(burin.suid_to_cid(text))
 
 
 def region(square: int) -> int:
     """The level-5 cell a square lies in, as a number. `name` gives its six characters."""
-    raise NotImplementedError
+    return int(square) // 9 ** (LEVEL - REGION_LEVEL)
 
 
 def centre(square: int) -> tuple[float, float]:
     """The longitude and latitude of a square's centre."""
-    raise NotImplementedError
+    lon, lat = burin.cells_to_lonlat(np.array([int(square)], np.uint64))
+    return float(lon[0]), float(lat[0])
 
 
 def outline(square: int) -> list[list[float]]:
     """A closed ring around a square or a region, for drawing. Not for deciding anything."""
-    raise NotImplementedError
+    return burin.cells_geojson([int(square)], n=1)["features"][0]["geometry"]["coordinates"][0]
 
 
 def at(lon: Iterable[float], lat: Iterable[float]) -> np.ndarray:
     """Points to squares: for each point, the square that contains it."""
-    raise NotImplementedError
+    return burin.cells_from_lonlat(np.asarray(lon, float), np.asarray(lat, float), level=LEVEL)
 
 
 def inside(polygon: Polygon) -> frozenset[int]:
     """A large polygon to ground: the squares whose centre lies strictly inside it."""
-    raise NotImplementedError
+    return frozenset(int(square) for square in burin.Tree.from_geojson(polygon, LEVEL).leaves())
 
 
 def touched(polygon: Polygon) -> dict[int, float]:
@@ -81,19 +87,27 @@ def touched(polygon: Polygon) -> dict[int, float]:
     corner of the polygon's outer ring. The share counts those centres out of 81, so a square
     that holds only a corner has a share of zero and is still touched.
     """
-    raise NotImplementedError
+    centres = Counter(int(fine) // FINE_PER_SQUARE for fine in burin.Tree.from_geojson(polygon, FINE_LEVEL).leaves())
+    share = {square: count / FINE_PER_SQUARE for square, count in centres.items()}
+    parts = polygon["coordinates"] if polygon["type"] == "MultiPolygon" else [polygon["coordinates"]]
+    for part in parts:
+        outer = np.asarray(part[0], float)
+        for square in at(outer[:, 0], outer[:, 1]):
+            share.setdefault(int(square), 0.0)
+    return share
 
 
 def tree(squares: Iterable[int]) -> burin.Tree:
     """Ground as burin holds it. Order and repeats do not matter."""
-    raise NotImplementedError
+    return burin.Tree.from_cells(sorted({int(square) for square in squares}), LEVEL)
 
 
 def line(ground: burin.Tree | Iterable[int]) -> str:
     """The line of some ground: burin's fingerprint of the set, as text."""
-    raise NotImplementedError
+    held = ground if isinstance(ground, burin.Tree) else tree(ground)
+    return str(held.fingerprint)
 
 
 def hectares(count: int) -> float:
     """The area of `count` squares."""
-    raise NotImplementedError
+    return count * SQUARE_HA
