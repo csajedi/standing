@@ -3,9 +3,15 @@
 The first draft's results are in tests/golden/first_draft.json. ARCHITECTURE.md, "Parity plan",
 says what must match and what may change.
 """
+import hashlib
+import json
+from pathlib import Path
+
 import pytest
 
 from standing.sources import glad
+
+OUT = Path(__file__).parent.parent / "out"
 
 
 @pytest.fixture(scope="module")
@@ -53,3 +59,17 @@ def test_the_simpler_rules_cost_the_same(result, golden):
 
 def test_the_park_wide_tallies_match(result, golden):
     assert result["park_wide"] == golden["park_wide"]
+
+
+def test_the_hidden_claims_match(golden):
+    """Needs out/claims.json, which replay/claims.mjs takes about a quarter of an hour to make."""
+    if not (OUT / "claims.json").exists():
+        pytest.skip("run replay/claims.mjs first")
+    claims = json.loads((OUT / "claims.json").read_text())
+    if claims["inputs"] != hashlib.sha256((OUT / "fridays.json").read_bytes()).hexdigest():
+        pytest.skip("out/claims.json was made for another run of the replay")
+    assert (claims["made"], claims["reused"]) == (golden["claims"]["made"], golden["claims"]["reused"])
+    for got, want in zip(claims["fridays"], golden["fridays"]):
+        assert got["date"] == want["date"]
+        assert got["proof_roots"] == {which: want[which]["proof_root"] for which in ("standing", "undisputed")}, want["date"]
+        assert {c["id"]: {"against": c["against"], "reused": c["reused"]} for c in got["plots"]} == want["claims"], want["date"]
