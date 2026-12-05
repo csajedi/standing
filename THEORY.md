@@ -243,7 +243,7 @@ Each of these is a predicted limit, not a bug.
   membership and nothing more.
 - **Privacy at the moment of change.** While a plot stays paid it is one of 59,049 squares in
   its region. In the week its tag moves to held or stopped, it is one of the squares whose
-  state changed that week, which may be a dozen.
+  state changed that week, which may be a dozen or two.
 - **Part-cleared plots.** A square is paid, held or stopped whole.
 - **A probable finding that is never withdrawn.** A source of dated records, such as the park
   service, does not take records back. A low-confidence record holds a plot until something
