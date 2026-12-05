@@ -207,8 +207,8 @@ answer for it.
 - A square should be about the size of a smallholding, so that a plot means something to its
   grower. That points at level 10.
 - A hidden claim costs one nine-way hash per level in each of two trees, so finer squares make
-  slower proofs. At level 10 a claim takes 25 s to make on a laptop, is 2.1 kB and takes 15 ms
-  to check.
+  slower proofs. At level 10 a claim takes about 15 s to make on a laptop (22 s when
+  three are made at once), is 2.1 kB and takes 13 ms to check.
 - The price of level 10 is bluntness: one alert pixel, 3 percent of a square, holds the whole
   square. Section 6 lists this as a limit.
 
