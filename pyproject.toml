@@ -1,0 +1,16 @@
+[project]
+name = "standing"
+version = "0.0.0"
+description = "Pays growers each week for forest that can still be shown to be standing."
+requires-python = ">=3.10"
+dependencies = ["burin-core==0.3.0", "numpy"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

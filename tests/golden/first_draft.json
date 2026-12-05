@@ -1,0 +1,1054 @@
+{
+ "about": "Results of the first draft's last run, 5 December 2026. The second draft must reproduce them. Money is in cents.",
+ "park": {
+  "squares": 74576,
+  "line": "burin:ogc-rhealpix:space:10:430dfbe57c91fc9f310c20a5a32723ce173dfebe50e64806be49c1b7ab604c4d"
+ },
+ "lost_squares": 2339,
+ "rate": 250,
+ "deposit": 35000,
+ "plots": {
+  "P01": "O4805304531",
+  "P02": "O4805311776",
+  "P03": "O4805312366",
+  "P04": "O4805312786",
+  "P05": "O4805313408",
+  "P06": "O4805314740",
+  "P07": "O4805315303",
+  "P08": "O4805315750",
+  "P09": "O4805318030",
+  "P10": "O4805734312"
+ },
+ "fridays": [
+  {
+   "date": "2026-09-04",
+   "map_read": "2026-09-02",
+   "standing": {
+    "squares": 71944,
+    "line": "burin:ogc-rhealpix:space:10:7618998afdf17491355db377a41c78d93ea62ef29992cb65b6432441d2b63682",
+    "proof_root": "15488585108231563092502645539276190367907009588980762739575270408568288302668"
+   },
+   "undisputed": {
+    "squares": 71785,
+    "line": "burin:ogc-rhealpix:space:10:081bd58b0cfb4fea59ce0b5404ea5d03616fc970ccd8e4422aad4d36cdf66ddf",
+    "proof_root": "15382350536982347949693115950062069411491052249994741018310157217925975603358"
+   },
+   "left_standing": null,
+   "statuses": {
+    "P01": "paid",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "paid",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 2250,
+   "held_total": 250,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": false
+    }
+   }
+  },
+  {
+   "date": "2026-09-11",
+   "map_read": "2026-09-11",
+   "standing": {
+    "squares": 71894,
+    "line": "burin:ogc-rhealpix:space:10:2d2a590342211791900babf06faa2f6b7a7ce53f6c150d66713bc5ab717079d7",
+    "proof_root": "7507150532587231300036020791346534831187135808257561113021211102657916626433"
+   },
+   "undisputed": {
+    "squares": 71757,
+    "line": "burin:ogc-rhealpix:space:10:5ce64c3f62bea2275fe5e09dfa3830aa52904397015f893e27373e873efe05c1",
+    "proof_root": "12496150434636678490210912632755223619698342541374389422087534222150328012320"
+   },
+   "left_standing": 50,
+   "statuses": {
+    "P01": "held",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "held",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 1000,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": "standing",
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": "standing",
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": false
+    }
+   }
+  },
+  {
+   "date": "2026-09-18",
+   "map_read": "2026-09-18",
+   "standing": {
+    "squares": 71894,
+    "line": "burin:ogc-rhealpix:space:10:2d2a590342211791900babf06faa2f6b7a7ce53f6c150d66713bc5ab717079d7",
+    "proof_root": "7507150532587231300036020791346534831187135808257561113021211102657916626433"
+   },
+   "undisputed": {
+    "squares": 71757,
+    "line": "burin:ogc-rhealpix:space:10:5ce64c3f62bea2275fe5e09dfa3830aa52904397015f893e27373e873efe05c1",
+    "proof_root": "12496150434636678490210912632755223619698342541374389422087534222150328012320"
+   },
+   "left_standing": 0,
+   "statuses": {
+    "P01": "held",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "held",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 1750,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": "standing",
+     "reused": true
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P07": {
+     "against": "standing",
+     "reused": true
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P10": {
+     "against": "standing",
+     "reused": true
+    }
+   }
+  },
+  {
+   "date": "2026-09-25",
+   "map_read": "2026-09-25",
+   "standing": {
+    "squares": 71887,
+    "line": "burin:ogc-rhealpix:space:10:df767ce49f77a25e675a246cfdd42a7e0a1a5a76a85ecf662e817ce9245bc622",
+    "proof_root": "18860544927786763224311068060803556672772944549753229927685318304844237369684"
+   },
+   "undisputed": {
+    "squares": 71750,
+    "line": "burin:ogc-rhealpix:space:10:55e986c9a9fa302404a4d3dcee9b514d1fa416ca5728f8dc330876876f234e0f",
+    "proof_root": "21687072888524364272123606949950144268543193173584588478231685437166140074374"
+   },
+   "left_standing": 7,
+   "statuses": {
+    "P01": "held",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "held",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 2500,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": "standing",
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": "standing",
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": false
+    }
+   }
+  },
+  {
+   "date": "2026-10-02",
+   "map_read": "2026-10-02",
+   "standing": {
+    "squares": 71870,
+    "line": "burin:ogc-rhealpix:space:10:471e0618a7ff2dbcb8a8dafb6bbce079e7614bb8166ed0bd30d0770ff4053400",
+    "proof_root": "20591222282170911380123700290245031694327096669832827291932962568407963120726"
+   },
+   "undisputed": {
+    "squares": 71716,
+    "line": "burin:ogc-rhealpix:space:10:429d6d20fff542ecf1210aee1783721d9da68e04ad8f12d9cbad22f4033a1a3a",
+    "proof_root": "10724428642972517562456907598801445559580139967171660690538398036386711461880"
+   },
+   "left_standing": 17,
+   "statuses": {
+    "P01": "held",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 2250,
+   "returned": 750,
+   "claims": {
+    "P01": {
+     "against": "standing",
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": false
+    }
+   }
+  },
+  {
+   "date": "2026-10-09",
+   "map_read": "2026-10-09",
+   "standing": {
+    "squares": 71848,
+    "line": "burin:ogc-rhealpix:space:10:811e83686604d5344488dc9afcca654847b47aadc2b8faf316e3d0af6a6cc5d0",
+    "proof_root": "3394720443864367357589521486038491621716680239530468014123482592659129394464"
+   },
+   "undisputed": {
+    "squares": 71694,
+    "line": "burin:ogc-rhealpix:space:10:5aa8d61cfbc4f896c2036a315e50ae0e12d5aca891560cd2bd675976e0f105b5",
+    "proof_root": "2332438857903744638271895166007364224527462076887419171855398955303696871582"
+   },
+   "left_standing": 22,
+   "statuses": {
+    "P01": "held",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 2750,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": "standing",
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": false
+    }
+   }
+  },
+  {
+   "date": "2026-10-16",
+   "map_read": "2026-10-14",
+   "standing": {
+    "squares": 71848,
+    "line": "burin:ogc-rhealpix:space:10:811e83686604d5344488dc9afcca654847b47aadc2b8faf316e3d0af6a6cc5d0",
+    "proof_root": "3394720443864367357589521486038491621716680239530468014123482592659129394464"
+   },
+   "undisputed": {
+    "squares": 71692,
+    "line": "burin:ogc-rhealpix:space:10:2e0892289823972a9fe369811c242a9efabbba542ba88ebba91e94bf321ef569",
+    "proof_root": "5651723479373741530889883067454962997279313187026575257923372880298280539910"
+   },
+   "left_standing": 0,
+   "statuses": {
+    "P01": "held",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 3250,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": "standing",
+     "reused": true
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": true
+    }
+   }
+  },
+  {
+   "date": "2026-10-23",
+   "map_read": "2026-10-14",
+   "standing": {
+    "squares": 71848,
+    "line": "burin:ogc-rhealpix:space:10:811e83686604d5344488dc9afcca654847b47aadc2b8faf316e3d0af6a6cc5d0",
+    "proof_root": "3394720443864367357589521486038491621716680239530468014123482592659129394464"
+   },
+   "undisputed": {
+    "squares": 71692,
+    "line": "burin:ogc-rhealpix:space:10:2e0892289823972a9fe369811c242a9efabbba542ba88ebba91e94bf321ef569",
+    "proof_root": "5651723479373741530889883067454962997279313187026575257923372880298280539910"
+   },
+   "left_standing": 0,
+   "statuses": {
+    "P01": "held",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 3750,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": "standing",
+     "reused": true
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": true
+    },
+    "P10": {
+     "against": "standing",
+     "reused": true
+    }
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "map_read": "2026-10-30",
+   "standing": {
+    "squares": 71831,
+    "line": "burin:ogc-rhealpix:space:10:6b61e1f6f88c4ae02074bff3a7dea25eed62ff6cfb7f005b26a03c08292ac26e",
+    "proof_root": "20253195745601852880889896334406648277836797919070883707762620468846906339290"
+   },
+   "undisputed": {
+    "squares": 71655,
+    "line": "burin:ogc-rhealpix:space:10:6832e0310f9473566208d7166a067615bb9531d3b363fecba42cc1da70388bc9",
+    "proof_root": "4231531506451595287248855781258220899902670231459089051257271969887171513643"
+   },
+   "left_standing": 17,
+   "statuses": {
+    "P01": "held",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 4250,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": "standing",
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": false
+    }
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "map_read": "2026-11-06",
+   "standing": {
+    "squares": 71814,
+    "line": "burin:ogc-rhealpix:space:10:2aa0ef33b08bb851eec007a9439818298a09bcf3ace2524baf820d650e3f399a",
+    "proof_root": "15891369267069248613130738631962526193673515606966872333435468066288821085015"
+   },
+   "undisputed": {
+    "squares": 71637,
+    "line": "burin:ogc-rhealpix:space:10:de3a5018efffe66780a3637ce6d5609cf5d0c2a0ad3a2701e7b96e93c749835a",
+    "proof_root": "17493969551928474284081203748455608760691067282452592092932277670671366827679"
+   },
+   "left_standing": 17,
+   "statuses": {
+    "P01": "stopped",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 2500,
+   "returned": 2000,
+   "claims": {
+    "P01": {
+     "against": null,
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": false
+    }
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "map_read": "2026-11-13",
+   "standing": {
+    "squares": 71793,
+    "line": "burin:ogc-rhealpix:space:10:5ffb0e3b31cdfaeb3dfb0340fde703d4c7f5c1eb9977304d3495441ab04185bd",
+    "proof_root": "9258733755258692621498146482255090573368107667175413407510745509575249137294"
+   },
+   "undisputed": {
+    "squares": 71613,
+    "line": "burin:ogc-rhealpix:space:10:592d7e98c6d77bf1a2dcffa2e37a4239c874103739d6eb9f16483573c6a6a089",
+    "proof_root": "11817199367550508973675536196074033476285293489817475248008766019761403661170"
+   },
+   "left_standing": 21,
+   "statuses": {
+    "P01": "stopped",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "paid",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1750,
+   "held_total": 2750,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": null,
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": false
+    }
+   }
+  },
+  {
+   "date": "2026-11-20",
+   "map_read": "2026-11-20",
+   "standing": {
+    "squares": 71768,
+    "line": "burin:ogc-rhealpix:space:10:6ed7672b715fd5bc240f79216e1aed4689b87450ef9b334137baf9266e9780bc",
+    "proof_root": "21788908480612068683802294523411103789976262944313277745594264642115249037375"
+   },
+   "undisputed": {
+    "squares": 71584,
+    "line": "burin:ogc-rhealpix:space:10:1f5d7dee9b4e64ace0792868dc30bb5c63b758f6a3c1672b26e85af778113bca",
+    "proof_root": "12881646990159171033705655949150414832071739198260623254713793290117375905936"
+   },
+   "left_standing": 25,
+   "statuses": {
+    "P01": "stopped",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "held",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1500,
+   "held_total": 3250,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": null,
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "standing",
+     "reused": false
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": false
+    }
+   }
+  },
+  {
+   "date": "2026-11-27",
+   "map_read": "2026-11-27",
+   "standing": {
+    "squares": 71768,
+    "line": "burin:ogc-rhealpix:space:10:6ed7672b715fd5bc240f79216e1aed4689b87450ef9b334137baf9266e9780bc",
+    "proof_root": "21788908480612068683802294523411103789976262944313277745594264642115249037375"
+   },
+   "undisputed": {
+    "squares": 71587,
+    "line": "burin:ogc-rhealpix:space:10:8fa952baed9bfaa61382bef9190a19c219b18cf1a4addc165e6f60ede9d03a06",
+    "proof_root": "15298798021199315345421405423591861174050276089508067655444314701803382714172"
+   },
+   "left_standing": 0,
+   "statuses": {
+    "P01": "stopped",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "held",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "held"
+   },
+   "paid_out": 1500,
+   "held_total": 3750,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": null,
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "standing",
+     "reused": true
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "standing",
+     "reused": true
+    }
+   }
+  },
+  {
+   "date": "2026-12-04",
+   "map_read": "2026-12-04",
+   "standing": {
+    "squares": 71768,
+    "line": "burin:ogc-rhealpix:space:10:6ed7672b715fd5bc240f79216e1aed4689b87450ef9b334137baf9266e9780bc",
+    "proof_root": "21788908480612068683802294523411103789976262944313277745594264642115249037375"
+   },
+   "undisputed": {
+    "squares": 71596,
+    "line": "burin:ogc-rhealpix:space:10:ad606dd9c22e86944e39a2b46e3936482818ff1c22545430e8857170b87929c8",
+    "proof_root": "15673782805340501945462679665717965347683190606604734789137401014732258668016"
+   },
+   "left_standing": 0,
+   "statuses": {
+    "P01": "stopped",
+    "P02": "paid",
+    "P03": "paid",
+    "P04": "paid",
+    "P05": "held",
+    "P06": "paid",
+    "P07": "stopped",
+    "P08": "paid",
+    "P09": "paid",
+    "P10": "paid"
+   },
+   "paid_out": 5000,
+   "held_total": 750,
+   "returned": 0,
+   "claims": {
+    "P01": {
+     "against": null,
+     "reused": false
+    },
+    "P02": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P03": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P04": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P05": {
+     "against": "standing",
+     "reused": true
+    },
+    "P06": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P07": {
+     "against": null,
+     "reused": false
+    },
+    "P08": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P09": {
+     "against": "undisputed",
+     "reused": false
+    },
+    "P10": {
+     "against": "undisputed",
+     "reused": false
+    }
+   }
+  }
+ ],
+ "totals": {
+  "paid": 27750,
+  "returned": 2750,
+  "held": 750,
+  "not_drawn": 3750
+ },
+ "simpler_rules": {
+  "stop_at_first_alert_withholds": 3500,
+  "pay_until_confirmed_pays_for_cleared": 2750
+ },
+ "park_wide": {
+  "probable_seen": 1698,
+  "confirmed": 433,
+  "no_longer_listed": 218,
+  "open": 1047,
+  "median_days_to_confirm": 17.0,
+  "reviews": 336
+ },
+ "claims": {
+  "made": 101,
+  "reused": 24
+ }
+}
