@@ -70,6 +70,13 @@ def outline(square: int) -> list[list[float]]:
     return burin.cells_geojson([int(square)], n=1)["features"][0]["geometry"]["coordinates"][0]
 
 
+def patches(ground: burin.Tree | Iterable[int]) -> list[list[list[float]]]:
+    """Closed rings that cover some ground, for drawing. Nine sibling squares come back as one
+    ring around their parent, so a large clearing is a few rings and not hundreds."""
+    held = ground if isinstance(ground, burin.Tree) else tree(ground)
+    return [feature["geometry"]["coordinates"][0] for feature in held.geojson(1)["features"]]
+
+
 def at(lon: Iterable[float], lat: Iterable[float]) -> np.ndarray:
     """Points to squares: for each point, the square that contains it."""
     return burin.cells_from_lonlat(np.asarray(lon, float), np.asarray(lat, float), level=LEVEL)

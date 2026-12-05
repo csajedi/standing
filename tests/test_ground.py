@@ -41,6 +41,14 @@ def test_an_outline_is_a_closed_ring_around_the_centre():
     assert min(y for _, y in ring) < lat < max(y for _, y in ring)
 
 
+def test_patches_draw_nine_sibling_squares_as_one_ring():
+    parent = P07 // 9
+    siblings = [parent * 9 + digit for digit in range(9)]
+    assert len(ground.patches(siblings)) == 1
+    assert len(ground.patches(siblings[:2])) == 2
+    assert all(ring[0] == ring[-1] for ring in ground.patches(siblings[:2]))
+
+
 def test_the_line_depends_on_the_set_and_not_on_the_order():
     squares = [P07, P07 + 1, P07 + 2]
     assert ground.line(squares) == ground.line([P07 + 2, P07, P07 + 1, P07])
