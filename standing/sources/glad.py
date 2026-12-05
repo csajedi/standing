@@ -16,6 +16,8 @@ Map into squares
 Invariants
   - A reading for day D uses the latest map dated on or before D. Never a later one.
   - One finding per square: confirmed if any of its pixels is, with both counts kept.
+  - A confirmed finding says which map first confirmed it, looking only at maps published by
+    the day asked.
 """
 from __future__ import annotations
 
@@ -74,6 +76,11 @@ class GladDaily:
         for square in np.unique(self.square[flagged]):
             pixels = flagged[self.square[flagged] == square]
             confirmed = int((conf[pixels] == CONFIRMED).sum())
+            first_confirmed = None
+            if confirmed:
+                # The first map, among those published by now, that confirmed any pixel here.
+                ever = (self.conf[: index + 1][:, self.square == square] == CONFIRMED).any(axis=1)
+                first_confirmed = self.days[int(np.argmax(ever))]
             findings.append(Finding(
                 square=int(square),
                 verdict=Verdict.CONFIRMED if confirmed else Verdict.PROBABLE,
@@ -83,6 +90,7 @@ class GladDaily:
                     "probable_px": int((conf[pixels] == PROBABLE).sum()),
                     "confirmed_px": confirmed,
                     "image": self.image_day(doy[pixels].min()),
+                    "first_confirmed": first_confirmed,
                 },
             ))
         return Reading(NAME, f"map of {published}", tuple(findings))

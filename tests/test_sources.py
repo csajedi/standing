@@ -65,6 +65,10 @@ def test_alerts_give_one_finding_per_square_confirmed_if_any_pixel_is(alerts):
         assert f.details["probable_px"] + f.details["confirmed_px"] > 0
         assert (f.verdict is Verdict.CONFIRMED) == (f.details["confirmed_px"] > 0)
         assert isinstance(f.details["image"], dt.date) and f.details["image"].year == 2026
+        if f.verdict is Verdict.CONFIRMED:
+            assert f.details["image"] <= f.details["first_confirmed"] <= f.published
+        else:
+            assert f.details["first_confirmed"] is None
 
 
 def test_there_are_336_reviews_and_37_are_low_confidence(reviews):
