@@ -16,12 +16,24 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
+
+from standing import ground
+
 
 def lost(path: Path) -> frozenset[int]:
     """The squares that hold a loss pixel."""
-    raise NotImplementedError
+    with np.load(path) as held:
+        return frozenset(int(square) for square in np.unique(ground.at(held["lon"], held["lat"])))
 
 
 def lost_hectares(path: Path) -> float:
     """The area of the loss pixels themselves."""
-    raise NotImplementedError
+    with np.load(path) as held:
+        return float(held["pixel_ha"].sum())
+
+
+def lost_pixels(path: Path) -> int:
+    """How many loss pixels there are."""
+    with np.load(path) as held:
+        return int(held["lon"].size)

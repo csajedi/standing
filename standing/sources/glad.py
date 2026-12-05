@@ -19,12 +19,14 @@ Invariants
 """
 from __future__ import annotations
 
+import bisect
 import datetime as dt
 from pathlib import Path
 
 import numpy as np
 
-from standing.evidence import Reading
+from standing import ground
+from standing.evidence import Finding, Reading, Verdict
 
 NAME = "UMD GLAD Landsat alerts"
 PROBABLE, CONFIRMED = 2, 3
@@ -44,11 +46,43 @@ class GladDaily:
     """The square each pixel falls in."""
 
     def __init__(self, path: Path) -> None:
-        raise NotImplementedError
+        with np.load(path) as held:
+            self.days = [dt.date.fromisoformat(str(day)) for day in held["days"]]
+            self.lon, self.lat = held["lon"], held["lat"]
+            self.conf, self.doy = held["conf"], held["doy"]
+        if self.days != sorted(self.days):
+            raise ValueError(f"the maps in {path} are not in date order")
+        self.square = ground.at(self.lon, self.lat)
 
     def map_on(self, known_on: dt.date) -> int:
         """The index of the latest map dated on or before `known_on`. LookupError if none."""
-        raise NotImplementedError
+        index = bisect.bisect_right(self.days, known_on) - 1
+        if index < 0:
+            raise LookupError(f"no map on or before {known_on}; the first is dated {self.days[0]}")
+        return index
+
+    def image_day(self, day_of_year: int) -> dt.date:
+        """The date of an image from its day of the year."""
+        return dt.date(YEAR - 1, 12, 31) + dt.timedelta(days=int(day_of_year))
 
     def read(self, known_on: dt.date) -> Reading:
-        raise NotImplementedError
+        index = self.map_on(known_on)
+        published = self.days[index]
+        conf, doy = self.conf[index], self.doy[index]
+        flagged = np.nonzero(conf)[0]
+        findings = []
+        for square in np.unique(self.square[flagged]):
+            pixels = flagged[self.square[flagged] == square]
+            confirmed = int((conf[pixels] == CONFIRMED).sum())
+            findings.append(Finding(
+                square=int(square),
+                verdict=Verdict.CONFIRMED if confirmed else Verdict.PROBABLE,
+                source=NAME,
+                published=published,
+                details={
+                    "probable_px": int((conf[pixels] == PROBABLE).sum()),
+                    "confirmed_px": confirmed,
+                    "image": self.image_day(doy[pixels].min()),
+                },
+            ))
+        return Reading(NAME, f"map of {published}", tuple(findings))
