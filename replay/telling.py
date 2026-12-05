@@ -83,16 +83,20 @@ def reason(today: Friday, previous: Friday | None, square: int, moved: Mapping[s
         if by_satellite is not None:
             seen = (f"{_plural(by_satellite.details['probable_px'], 'probable alert pixel')}, from a satellite image of "
                     f"{day_month(by_satellite.details['image'])}.")
-        else:
+        elif by_park is not None:
             seen = f"A low-confidence park service review ({by_park.details['id']}, {day_month(by_park.published)})."
+        else:  # a source this telling has no words for yet
+            seen = f"{findings[0].source} lists a probable clearing here, as of {day_month(findings[0].published)}."
         return f"{seen} Nobody has confirmed it. {dollars(moved['held'])} held so far."
 
-    confirmed_on = by_satellite.details["first_confirmed"] if by_satellite is not None else by_park.published
+    confirmed_on = by_satellite.details["first_confirmed"] if by_satellite is not None else findings[0].published
     if before is Status.STOPPED:
         return f"Clearing confirmed on {day_month(confirmed_on)}. No payment."
     if by_satellite is not None:
         said = (f"The University of Maryland confirmed the alert on {day_month(confirmed_on)} "
                 f"({_plural(by_satellite.details['confirmed_px'], 'pixel')}).")
+    elif by_park is None:
+        said = f"{findings[0].source} confirmed a clearing here on {day_month(confirmed_on)}."
     else:
         d = by_park.details
         cause = CAUSES.get(d["cause"], f"cause code {d['cause']}")
