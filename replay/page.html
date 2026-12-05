@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paid each week for forest still standing: a replay on real alerts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--LEAFLET_CSS-->
+<style>
+/* A dated public register, not a dashboard. Paper and ink come from burin-food-oasis, so burin's
+   projects read as one family. Colour is kept for three things only: paid, held, stopped. */
+:root { color-scheme: light dark; font-size: clamp(100%, 50% + 0.6vw, 125%); }
+* { box-sizing: border-box; }
+body {
+  --paper: #f5f4ef; --ink: #1b2420; --ink2: #5d6a64; --rule: #cfcabd; --hair: #e1ddd2; --wash: rgba(27, 36, 32, 0.07);
+  --paid: #0aac23; --held: #fbb315; --stopped: #dc3c3d;
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 1rem/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  body { --paper: #111513; --ink: #e7ece9; --ink2: #a3b0aa; --rule: #39433e; --hair: #2a322e; --wash: rgba(231, 236, 233, 0.09); }
+}
+::selection { background: var(--ink); color: var(--paper); }
+h1, h2, h3, p, ol, ul { margin: 0; }
+h1 { font-size: 1.125rem; line-height: 1.25; font-weight: 650; }
+h2, h3 { font-size: 1rem; line-height: 1.3; font-weight: 650; }
+a { color: inherit; text-underline-offset: 0.2em; }
+.cap { font-size: 0.875rem; color: var(--ink2); }
+.soft { color: var(--ink2); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 0.7rem; min-height: 2rem; cursor: pointer; }
+button:hover { background: var(--wash); }
+button:active { border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (pointer: coarse) { button { min-height: 2.75rem; } }
+.pair { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; flex: none; }
+.pair button { border: 0; border-radius: 0; }
+.pair button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.plain { border: 0; padding: 0; min-height: 0; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 0.2em; border-radius: 2px; }
+.plain:hover { background: none; text-decoration-color: var(--ink); }
+
+/* Map on the left, the register on the right. The map's offsets are whole pixels: on a fraction
+   of a pixel the browser leaves hairlines between the map's tiles. */
+main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(30rem, 48vw, 50rem); grid-template-areas: "map head" "map register"; gap: 0 1.5rem; padding: 12px 1.5rem 1.5rem 12px; align-items: start; }
+.head { grid-area: head; padding-bottom: 0.75rem; }
+.register { grid-area: register; container-type: inline-size; }
+#mapwrap { grid-area: map; position: sticky; top: 12px; height: calc(100vh - 24px); height: calc(100dvh - 24px); min-height: 26rem; border-radius: 6px; overflow: hidden; background: #101410; }
+#map { height: 100%; }
+#nomap { color: #efefef; padding: 1rem; max-width: 30rem; }
+
+.titlerow { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; align-items: center; justify-content: space-between; }
+.head .cap { margin-top: 0.25rem; }
+.date { font-size: 1.5rem; line-height: 1.2; font-weight: 650; margin-top: 0.5rem; }
+.steps { display: flex; gap: 0.375rem; align-items: center; margin-top: 0.5rem; }
+#slider { flex: 1; min-width: 6rem; margin: 0 0 0 0.5rem; accent-color: var(--ink); }
+
+.register > section, .story > section { border-top: 1px solid var(--rule); padding: 0.75rem 0; }
+.story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1.5rem; }
+@container (min-width: 42rem) { .story { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
+.between { display: flex; flex-wrap: wrap; gap: 0.125rem 1rem; align-items: baseline; justify-content: space-between; }
+
+/* The Friday line: what the watcher published, in full. */
+.lineof { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; margin: 0.25rem 0; }
+.lineof .lead { font-size: 0.8125rem; color: var(--ink2); }
+.hex .g { display: inline-block; margin-right: 0.6em; }
+.hex.big { font-size: min(1.0625rem, 100cqw / 21.7); line-height: 1.5; font-weight: 500; width: calc(32ch + 2.4em); border-radius: 3px; }
+.hex.small { font-size: 0.8125rem; }
+@container (max-width: 34rem) { .hex.small { width: calc(32ch + 2.4em); } }
+.hex.stamped { animation: stamp 1.1s ease-out; }
+@keyframes stamp { from { background: var(--ink); color: var(--paper); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .hex.stamped { animation: none; } }
+.line h3 { margin-top: 0.625rem; }
+
+/* Ten plots by fourteen Fridays. */
+.key { display: flex; flex-wrap: wrap; gap: 0.125rem 0.875rem; font-size: 0.875rem; color: var(--ink2); }
+.status { display: inline-flex; align-items: center; gap: 0.375rem; white-space: nowrap; }
+.chip { display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; border-radius: 3px; color: #fff; flex: none; }
+.chip svg, .cell svg { width: 0.75rem; height: 0.75rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.paid { background: var(--paid); } .held { background: var(--held); } .stopped { background: var(--stopped); }
+.chip.held, .cell.held { color: #0b0b0b; }
+#grid { display: grid; grid-template-columns: max-content repeat(14, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-rows: minmax(1.375rem, auto); gap: 2px; margin-top: 0.5rem; }
+.month { font-size: 0.8125rem; color: var(--ink2); border-left: 1px solid var(--rule); padding-left: 0.25rem; line-height: 1.2; white-space: nowrap; margin-bottom: 3px; }
+.month.last { justify-self: end; border-left: 0; padding-left: 0; }
+.day { font-size: 0.8125rem; color: var(--ink2); text-align: center; line-height: 1.3; padding-bottom: 2px; }
+.day.now { color: var(--ink); font-weight: 650; }
+.rowname { border: 0; border-radius: 3px; padding: 0 0.625rem 0 0.25rem; min-height: 0; font-size: 0.8125rem; color: var(--ink2); text-align: left; white-space: nowrap; position: relative; }
+.rowname[aria-pressed="true"] { color: var(--ink); font-weight: 650; }
+.cell { border: 0; border-radius: 3px; padding: 0; min-height: 0; display: grid; place-items: center; color: #fff; position: relative; }
+.cell.paid:hover { background: var(--paid); } .cell.held:hover { background: var(--held); } .cell.stopped:hover { background: var(--stopped); }
+.cell:hover, .cell:active { box-shadow: inset 0 0 0 2px var(--ink); }
+@media (pointer: coarse) { #grid { grid-auto-rows: minmax(1.75rem, auto); } }
+.chosenrow { background: var(--wash); border-radius: 4px; margin: -1px -0.25rem; pointer-events: none; }
+.thisfriday { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 4px; pointer-events: none; z-index: 1; }
+.ledger { margin-top: 0.625rem; }
+.ledger b { font-weight: 650; }
+
+/* One plot's record: a dated entry for each change. */
+.entries { list-style: none; padding: 0; margin-top: 0.375rem; }
+.entries li { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0 0.5rem; padding: 0.5rem 0; border-top: 1px solid var(--hair); }
+.entries li:first-child { border-top: 0; }
+.entries .when { font-weight: 650; }
+.entries .what { display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: center; }
+.record .cap { margin-top: 0.25rem; }
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 0.375rem; }
+col.c1 { width: 7.5rem; } col.c2 { width: 6.25rem; } col.c3 { width: 5.5rem; }
+th { text-align: left; font-weight: 400; color: var(--ink2); font-size: 0.875rem; padding: 0.25rem 0.5rem 0.375rem 0; border-bottom: 1px solid var(--rule); }
+td { padding: 0.5rem 0.5rem 0.5rem 0; border-bottom: 1px solid var(--hair); vertical-align: top; overflow-wrap: anywhere; }
+tr.chosen td { background: var(--wash); }
+tbody tr { cursor: pointer; }
+.amount { text-align: right; white-space: nowrap; }
+.square { display: block; font-size: 0.8125rem; }
+.claim { display: block; }
+details { margin-top: 0.25rem; }
+summary { cursor: pointer; padding: 0.5rem 0; }
+details table { margin-top: 0; }
+.behind p { margin-top: 0.375rem; max-width: 80ch; }
+.roots { font-size: 0.8125rem; overflow-wrap: anywhere; }
+
+.notes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2rem; padding: 0 1.5rem 2rem 0.75rem; }
+.notes > div { border-top: 1px solid var(--rule); padding-top: 0.875rem; }
+.notes ul { margin-top: 0.375rem; padding-left: 1.1rem; } .notes li { margin-bottom: 0.375rem; }
+@media (max-width: 1500px) { .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2rem; } }
+
+/* What sits on the map is dark in both themes, and so is the ground behind the pictures, so
+   nothing pale shows between tiles. */
+.leaflet-container { font: inherit; font-size: 0.8125rem; background: #101410; }
+.leaflet-bar, .leaflet-control-layers { border: 0 !important; background: none; box-shadow: none; }
+.mapkey, .mapsays, .leaflet-control-layers.leaflet-control-layers-expanded { background: rgba(25, 25, 25, 0.88); color: #efefef; padding: 0.5rem 0.7rem; border-radius: 6px; }
+.mapkey { line-height: 1.7; }
+.mapkey summary { padding: 0; font-weight: 650; }
+.mapkey i { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.45rem; vertical-align: -1px; border-radius: 2px; }
+.mapkey .aside { display: block; max-width: 19rem; margin-top: 0.25rem; color: #cfcfcf; line-height: 1.35; }
+.undermap { display: none; }
+.shows { display: none; }
+@media (min-width: 1500px) { .mapsays .happened { display: none; } .mapsays .shows { display: inline; } }
+.mapsays { max-width: 21rem; font-size: 0.875rem; }
+.mapsays .what, .undermap .what { display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: center; font-weight: 650; }
+.plotname { background: rgba(25, 25, 25, 0.9); color: #fff; border: 0; box-shadow: none; font-weight: 650; padding: 1px 6px; border-radius: 3px; }
+.plotname::before { display: none; }
+.leaflet-container .leaflet-control-attribution { background: rgba(25, 25, 25, 0.88); color: #cfcfcf; }
+.leaflet-container .leaflet-control-attribution a { color: #efefef; }
+.leaflet-container button { background: rgba(25, 25, 25, 0.88); color: #efefef; border: 0; }
+.leaflet-container button:hover { background: #000; }
+.leaflet-container :focus-visible { outline-color: #fff; }
+.leaflet-bar a, .leaflet-bar a:hover, .leaflet-bar a.leaflet-disabled { background: rgba(25, 25, 25, 0.88); color: #efefef; border-bottom-color: rgba(255, 255, 255, 0.2); }
+.leaflet-bar a.leaflet-disabled { color: #8a8a8a; }
+.leaflet-control-layers-toggle, .leaflet-retina .leaflet-control-layers-toggle {
+  background-color: rgba(25, 25, 25, 0.88); border-radius: 6px; background-size: 22px 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23efefef' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 4l8 4-8 4-8-4z'/%3E%3Cpath d='M4 12l8 4 8-4'/%3E%3Cpath d='M4 16l8 4 8-4'/%3E%3C/svg%3E");
+}
+
+/* One column: the title, a shorter map, then the register. */
+@media (max-width: 1100px) {
+  main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "map" "register"; padding: 12px; }
+  #mapwrap { position: relative; top: 0; height: clamp(15rem, 50vh, 27.5rem); min-height: 0; margin-bottom: 0.875rem; }
+  .notes { grid-template-columns: minmax(0, 1fr); padding: 0 0.75rem 2rem; }
+  .leaflet-control.mapsays { display: none; }
+  .undermap { display: block; padding-bottom: 0.875rem; font-size: 0.875rem; }
+  .undermap:empty { display: none; }
+}
+/* A phone: each plot in the table becomes a short block. */
+@media (max-width: 40rem) {
+  table, tbody, tr, td { display: block; }
+  thead, colgroup { display: none; }
+  tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.125rem 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--hair); }
+  td { border: 0; padding: 0; }
+  .t-status, .t-why { grid-column: 1 / -1; }
+  .amount { grid-column: 2; grid-row: 1; }
+  .square { display: inline; margin-left: 0.5rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div class="titlerow">
+      <h1>Paid each week for forest still standing</h1>
+      <div class="pair" role="group" aria-label="Whose view">
+        <button id="as-grower" aria-pressed="true">Grower's view</button>
+        <button id="as-buyer" aria-pressed="false">Buyer's view</button>
+      </div>
+    </div>
+    <p class="cap">Real alerts in Peru's Alto Mayo Protected Forest, replayed over ten made-up plots.</p>
+    <div id="date" class="date"></div>
+    <p id="read" class="cap"></p>
+    <div class="steps">
+      <button id="play">Play</button>
+      <button id="back" aria-label="Previous Friday">&lsaquo;</button>
+      <button id="on" aria-label="Next Friday">&rsaquo;</button>
+      <input id="slider" type="range" min="0" max="13" step="1" value="0" aria-label="Friday">
+    </div>
+  </header>
+
+  <section id="mapwrap" aria-label="Map of the park and the plots">
+    <div id="map"></div>
+    <p id="nomap" hidden>The map could not be loaded. Everything beside it is complete without it.</p>
+  </section>
+
+  <div class="register">
+    <p class="undermap" id="undermap"></p>
+
+    <section class="line" aria-label="What the watcher published this Friday">
+      <div class="between"><h2>Standing ground this Friday, as one line</h2><span class="cap" id="standing-count"></span></div>
+      <div class="lineof"><span class="lead mono" id="standing-lead"></span><span class="hex big mono" id="standing-hex"></span></div>
+      <p class="cap" id="standing-says"></p>
+      <div class="between"><h3>Undisputed ground: standing, with no open alert</h3><span class="cap" id="undisputed-count"></span></div>
+      <div class="lineof"><span class="hex small mono" id="undisputed-hex"></span></div>
+      <p class="cap">On undisputed ground a plot is paid. On standing ground only, its payment is held. On neither, it is stopped.</p>
+    </section>
+
+    <div class="story">
+      <section aria-labelledby="grid-title">
+        <div class="between">
+          <h2 id="grid-title">Ten plots, fourteen Fridays</h2>
+          <div class="key" id="key"></div>
+        </div>
+        <div id="grid" role="group" aria-label="Ten plots by fourteen Fridays. Arrow keys move between them; Enter opens that plot on that Friday."></div>
+        <p class="ledger" id="ledger"></p>
+      </section>
+      <section class="record" aria-labelledby="record-title">
+        <h2 id="record-title"></h2>
+        <p class="cap" id="record-sums"></p>
+        <ol class="entries" id="record"></ol>
+        <p class="cap" id="record-foot"></p>
+      </section>
+    </div>
+
+    <section aria-labelledby="all-title">
+      <h2 id="all-title"></h2>
+      <table role="table" id="changed">
+        <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" class="h-plot">Plot</th><th role="columnheader">Status</th><th role="columnheader" class="amount">This Friday</th><th role="columnheader" class="h-why">Why, and the hidden claim</th></tr></thead>
+        <tbody role="rowgroup" id="changed-rows"></tbody>
+      </table>
+      <details id="quiet">
+        <summary id="quiet-says"></summary>
+        <table role="table" aria-label="Plots paid with nothing disputed">
+          <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
+          <thead role="rowgroup" class="unseen"><tr role="row"><th role="columnheader" class="h-plot">Plot</th><th role="columnheader">Status</th><th role="columnheader">This Friday</th><th role="columnheader" class="h-why">Why, and the hidden claim</th></tr></thead>
+          <tbody role="rowgroup" id="quiet-rows"></tbody>
+        </table>
+      </details>
+      <p class="cap" id="all-foot"></p>
+    </section>
+
+    <section class="behind" aria-labelledby="behind-title">
+      <h2 id="behind-title">Behind this Friday's lines</h2>
+      <div id="behind"></div>
+    </section>
+  </div>
+</main>
+
+<section class="notes" aria-label="Notes">
+  <div><h2>The story this extends</h2><ul id="story"></ul></div>
+  <div><h2>What is real</h2><ul id="real"></ul></div>
+  <div><h2>What is ours, and where it is weak</h2><ul id="ours"></ul></div>
+  <div><h2>Why hold, and not something simpler</h2><ul id="whyhold"></ul></div>
+</section>
+
+<!--LEAFLET_JS-->
+<script>
+// The replay's results and the grower's claims, put here by replay/build.py.
+const D = __REPLAY__;
+const C = __CLAIMS__;
+
+// ---- small things
+const $ = (id) => document.getElementById(id);
+const money = (cents) => "$" + (cents / 100).toFixed(2);
+const whole = (x) => Math.round(x).toLocaleString("en-US");
+const some = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const dateOf = (iso) => { const [y, m, d] = iso.split("-").map(Number); return { y, m: m - 1, d, weekday: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; };
+const short = (iso) => { const p = dateOf(iso); return `${p.d} ${SHORT[p.m]}`; };
+const long = (iso) => { const p = dateOf(iso); return `${WEEKDAY[p.weekday]} ${p.d} ${LONG[p.m]} ${p.y}`; };
+
+const drawn = (path) => `<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`;
+const MARK = { paid: drawn("M2.5 6.4l2.3 2.3 4.7-5.2"), held: drawn("M4.3 3v6M7.7 3v6"), stopped: drawn("M3.2 3.2l5.6 5.6M8.8 3.2l-5.6 5.6") };
+const WORD = { paid: "Paid", held: "Held", stopped: "Stopped" };
+const COLOUR = { paid: "#0aac23", held: "#fbb315", stopped: "#dc3c3d" };
+const chip = (status) => `<span class="chip ${status}">${MARK[status]}</span>`;
+const withWord = (status) => `<span class="status">${chip(status)}${WORD[status]}</span>`;
+
+const F = D.fridays, N = F.length, P = D.plots;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---- what is on screen: a Friday, a view, and perhaps one plot
+// It opens on the first Friday, on the plot whose alert was later no longer listed.
+let friday = 0, view = "grower", chosen = P.findIndex((p) => p.role === "alert no longer listed"), playing = null;
+if (chosen < 0) chosen = null;
+
+// All three live in the address, so a link opens where it was copied.
+function fromAddress() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (![...q.keys()].length) return;
+  const k = F.findIndex((f) => f.date === q.get("friday"));
+  if (k >= 0) friday = k;
+  if (q.get("view") === "buyer" || q.get("view") === "grower") view = q.get("view");
+  const i = P.findIndex((p) => p.id === q.get("plot"));
+  chosen = i >= 0 ? i : null;
+}
+function toAddress() {
+  const q = new URLSearchParams({ friday: F[friday].date, view });
+  if (chosen !== null) q.set("plot", P[chosen].id);
+  try { history.replaceState(null, "", "#" + q); } catch { /* a page opened from a file may refuse; it works without */ }
+}
+fromAddress();
+
+// ---- words. The grower sees its plots by name; the buyer sees only tags and claims.
+const claimOf = (k, i) => (C && C.fridays[k] ? C.fridays[k].plots[i] : null);
+const asHex = (decimal) => "0x" + BigInt(decimal).toString(16).padStart(64, "0");
+const tagOf = (i) => { const c = claimOf(0, i); return c ? asHex(c.tag).slice(0, 10) + "…" : "tag " + (i + 1); };
+const nameOf = (i) => (view === "grower" ? P[i].id : tagOf(i));
+
+function why(k, i) {
+  const row = F[k].plots[i];
+  if (view === "grower") return row.why;
+  if (row.status === "paid") return "A claim shows that one of this grower's plots is on undisputed ground." + (row.released ? ` ${money(row.released)} held earlier is paid out.` : "");
+  if (row.status === "held") return "A claim shows it is on standing ground. None could be made against undisputed ground.";
+  return "No claim was shown this Friday.";
+}
+function claimSays(k, i) {
+  const c = claimOf(k, i);
+  if (!c) return "The hidden claim has not been made yet.";
+  if (!c.against) return view === "grower" ? "No hidden claim can be made: the plot is on neither ground." : "No hidden claim was shown.";
+  if (c.reused) return `Hidden claim: an earlier one still holds, because the ${c.against} ground has not changed.`;
+  const ground = c.against === "undisputed" ? "undisputed ground" : "standing ground only";
+  return `Hidden claim: ${c.bytes.toLocaleString("en-US")} bytes, checked against ${ground}, made in ${c.seconds.toFixed(0)} s.`;
+}
+// A plot's history as runs of one status, up to the Friday on screen.
+function runsOf(i) {
+  const runs = [];
+  for (let k = 0; k <= friday; k++) {
+    const status = F[k].plots[i].status, last = runs[runs.length - 1];
+    if (last && last.status === status) last.to = k; else runs.push({ status, from: k, to: k });
+  }
+  return runs;
+}
+// A held run is told from its latest Friday, since what is held grows. Any other, from the Friday it began.
+const runSays = (i, run) => why(run.status === "held" ? run.to : run.from, i);
+const runLasted = (run) => (run.status === "held" ? `${some(run.to - run.from + 1, "Friday")}${run.to === friday ? " so far" : ""}` : "");
+
+// ---- the grid: built once, then only marked
+const grid = $("grid");
+function buildGrid() {
+  let html = "";
+  for (let a = 0; a < N;) {
+    const month = dateOf(F[a].date).m;
+    let b = a;
+    while (b + 1 < N && dateOf(F[b + 1].date).m === month) b++;
+    html += `<div class="month${a === b && b === N - 1 ? " last" : ""}" style="grid-column:${a + 2}/${b + 3};grid-row:1" aria-hidden="true">${SHORT[month]}</div>`;
+    a = b + 1;
+  }
+  F.forEach((f, k) => { html += `<div class="day" data-k="${k}" style="grid-column:${k + 2};grid-row:2" aria-hidden="true">${dateOf(f.date).d}</div>`; });
+  html += '<div class="chosenrow" id="chosenrow" hidden></div>';
+  P.forEach((_, i) => {
+    html += `<button class="rowname mono" data-i="${i}" data-k="-1" tabindex="-1" style="grid-column:1;grid-row:${i + 3}"></button>`;
+    F.forEach((f, k) => {
+      const status = f.plots[i].status;
+      html += `<button class="cell ${status}" data-i="${i}" data-k="${k}" tabindex="-1" style="grid-column:${k + 2};grid-row:${i + 3}">${MARK[status]}</button>`;
+    });
+  });
+  html += '<div class="thisfriday" id="thisfriday"></div>';
+  grid.innerHTML = html;
+  rest(chosen === null ? 0 : chosen, friday, false);
+}
+// The grid is one stop for the Tab key. The arrow keys move within it.
+function rest(i, k, focus) {
+  const was = grid.querySelector('button[tabindex="0"]');
+  if (was) was.tabIndex = -1;
+  const now = grid.querySelector(`button[data-i="${i}"][data-k="${k}"]`);
+  now.tabIndex = 0;
+  if (focus) now.focus();
+}
+function nameGrid() {
+  grid.querySelectorAll("button").forEach((b) => {
+    const i = +b.dataset.i, k = +b.dataset.k;
+    if (k < 0) { b.textContent = nameOf(i); b.setAttribute("aria-label", `${nameOf(i)}: read its record`); }
+    else b.setAttribute("aria-label", `${nameOf(i)}, ${short(F[k].date)}: ${WORD[F[k].plots[i].status]}`);
+  });
+}
+grid.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const i = +b.dataset.i, k = +b.dataset.k;
+  if (k < 0) return choose(i);
+  friday = k;
+  choose(i, true);
+});
+grid.addEventListener("keydown", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  let i = +b.dataset.i, k = +b.dataset.k;
+  if (e.key === "ArrowRight") k = Math.min(N - 1, k + 1);
+  else if (e.key === "ArrowLeft") k = Math.max(-1, k - 1);
+  else if (e.key === "ArrowDown") i = Math.min(P.length - 1, i + 1);
+  else if (e.key === "ArrowUp") i = Math.max(0, i - 1);
+  else if (e.key === "Home") k = 0;
+  else if (e.key === "End") k = N - 1;
+  else return;
+  e.preventDefault();
+  rest(i, k, true);
+});
+grid.addEventListener("focusin", (e) => { const b = e.target.closest("button"); if (b) rest(+b.dataset.i, +b.dataset.k, false); });
+
+// ---- the register
+const inEights = (hex) => hex.match(/.{1,8}/g).map((g) => `<span class="g">${g}</span>`).join("");
+const halves = (line) => { const cut = line.lastIndexOf(":"); return [line.slice(0, cut + 1), line.slice(cut + 1)]; };
+let lineShown = null;
+
+function showLine() {
+  const f = F[friday], before = friday ? F[friday - 1] : null, change = f.change;
+  const [lead, hex] = halves(f.standing.line);
+  $("standing-lead").textContent = lead;
+  $("standing-hex").innerHTML = inEights(hex);
+  $("standing-count").textContent = `${whole(f.standing.squares)} squares · ${whole(f.standing.hectares)} ha`;
+  $("standing-says").textContent = "Each Friday a watcher publishes the ground still standing, and burin turns it into one line. Anyone with the same public data gets the same line. "
+    + (!before ? "This is the first Friday of the replay: the park, less the ground lost since 2021."
+      : before.standing.line === f.standing.line ? "It is the same line as last Friday: no ground was lost."
+      : `It is a new line: ${some(change.left_squares, "square")} (${whole(change.left_hectares)} ha) ${change.left_squares === 1 ? "was" : "were"} lost since last Friday and none came back, checked against last Friday's line.`);
+  $("undisputed-hex").innerHTML = inEights(halves(f.undisputed.line)[1]);
+  $("undisputed-count").textContent = `${whole(f.undisputed.squares)} squares`
+    + (before ? (before.undisputed.line === f.undisputed.line ? " · the same line as last Friday" : " · a new line") : "");
+  // The line is stamped afresh only when it differs from the one last on screen.
+  const big = $("standing-hex");
+  big.classList.remove("stamped");
+  if (lineShown !== null && lineShown !== f.standing.line) { void big.offsetWidth; big.classList.add("stamped"); }
+  lineShown = f.standing.line;
+}
+
+function markGrid() {
+  const column = $("thisfriday"), row = $("chosenrow");
+  column.style.gridColumn = friday + 2;
+  column.style.gridRow = `2 / span ${P.length + 1}`;
+  row.hidden = chosen === null;
+  if (chosen !== null) { row.style.gridColumn = "1 / -1"; row.style.gridRow = chosen + 3; }
+  grid.querySelectorAll(".day").forEach((d) => d.classList.toggle("now", +d.dataset.k === friday));
+  grid.querySelectorAll(".rowname").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.i === chosen));
+  const f = F[friday], released = f.plots.reduce((sum, row) => sum + row.released, 0);
+  const returned = F.slice(0, friday + 1).reduce((sum, x) => sum + x.returned, 0);
+  $("ledger").innerHTML = `This Friday: <b>${money(f.paid_out)}</b> paid to ${some(f.paid, "plot")}${released ? ` (${money(released)} of it held earlier)` : ""}`
+    + ` · <b>${money(f.held_total)}</b> held for ${f.held ? some(f.held, "plot") : "no plot"}`
+    + ` · <b>${money(returned)}</b> returned so far.`;
+}
+
+function showRecord() {
+  const f = F[friday], i = chosen;
+  if (i === null) {
+    $("record-title").textContent = "This Friday, across the ten plots";
+    $("record-sums").textContent = "";
+    $("record").innerHTML = f.events.length
+      ? f.events.map((event) => {
+        const j = P.findIndex((p) => p.id === event.plot), status = event.what === "released" ? "paid" : event.what;
+        return `<li><span class="when mono">${nameOf(j)}</span><span><span class="what">${withWord(status)}</span>${view === "grower" ? event.text : why(friday, j)}</span></li>`;
+      }).join("")
+      : '<li><span></span><span class="soft">Nothing changed for these ten plots.</span></li>';
+    $("record-foot").textContent = "Choose a plot in the grid to read its record.";
+    return;
+  }
+  const soFar = F.slice(0, friday + 1).map((x) => x.plots[i]);
+  const paid = soFar.reduce((sum, row) => sum + row.paid + row.released, 0), returned = soFar.reduce((sum, row) => sum + row.returned, 0);
+  $("record-title").innerHTML = view === "grower"
+    ? `${P[i].id}'s record <span class="cap">square <span class="mono">${P[i].square}</span></span>`
+    : `The record of tag <span class="mono">${tagOf(i)}</span>`;
+  $("record-sums").innerHTML = `Paid to date ${money(paid)} · held now ${money(f.plots[i].held)} · returned to the buyer ${money(returned)}<br>${claimSays(friday, i)}`;
+  $("record").innerHTML = runsOf(i).map((run) =>
+    `<li><span class="when">${short(F[run.from].date)}</span><span><span class="what">${withWord(run.status)}<span class="soft">${runLasted(run)}</span></span>${runSays(i, run)}</span></li>`).join("");
+  $("record-foot").textContent = view === "grower"
+    ? "The square is where the plot is. The grower's agent never publishes it."
+    : "The tag is the same every Friday for the same plot, so no plot can be paid twice. It says nothing about where the plot is.";
+}
+
+function showTable() {
+  const f = F[friday];
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.keep : null;
+  const line = (row, i) => `<tr role="row" data-i="${i}" class="${chosen === i ? "chosen" : ""}">
+      <td role="cell"><button class="plain mono" data-keep="row-${i}" aria-pressed="${chosen === i}">${nameOf(i)}</button>${view === "grower" ? `<span class="square mono soft">${P[i].square}</span>` : ""}</td>
+      <td role="cell" class="t-status">${withWord(row.status)}</td>
+      <td role="cell" class="amount">${money(row.paid + row.released)}</td>
+      <td role="cell" class="t-why">${why(friday, i)}<span class="claim cap">${claimSays(friday, i)}</span></td></tr>`;
+  const quiet = (row) => row.status === "paid" && !row.released;
+  const all = f.plots.map((row, i) => [row, i]), changed = all.filter(([row]) => !quiet(row)), others = all.filter(([row]) => quiet(row));
+  $("all-title").textContent = view === "grower" ? "All ten plots this Friday, as the grower's agent sees them" : "All ten plots this Friday, as the buyer sees them";
+  document.querySelectorAll(".h-plot").forEach((th) => (th.textContent = view === "grower" ? "Plot" : "Plot tag"));
+  document.querySelectorAll(".h-why").forEach((th) => (th.textContent = view === "grower" ? "Why, and the hidden claim" : "What the buyer learns, and the claim"));
+  $("changed").hidden = !changed.length;
+  $("changed-rows").innerHTML = changed.map(([row, i]) => line(row, i)).join("");
+  $("quiet").hidden = !others.length;
+  $("quiet-says").textContent = `${some(others.length, "plot")} paid ${money(D.rate_cents)} each with nothing disputed`;
+  $("quiet-rows").innerHTML = others.map(([row, i]) => line(row, i)).join("");
+  $("all-foot").textContent = changed.length ? "" : "No plot is held or stopped this Friday.";
+  if (focused) { const b = document.querySelector(`[data-keep="${focused}"]`); if (b) b.focus(); }
+}
+document.querySelectorAll("#changed-rows, #quiet-rows").forEach((body) => body.addEventListener("click", (e) => {
+  const tr = e.target.closest("tr");
+  if (tr) choose(+tr.dataset.i);
+}));
+
+function showBehind() {
+  const f = F[friday], change = f.change, roots = C && C.fridays[friday] ? C.fridays[friday].proof_roots : null;
+  const kB = (bytes) => whole(bytes / 1000);
+  $("behind").innerHTML = (change
+    ? `<p>Across the whole park since last Friday, ${some(change.left_squares, "square")} (${whole(change.left_hectares)} ha) left standing ground, ${change.entered_doubt} came under doubt and ${change.doubt_lifted} had doubt lifted.
+       burin's proof of exactly which ground left is ${kB(change.left_proof.bytes)} kB, and its proof that nothing was added is ${kB(change.within_proof.bytes)} kB. Anyone holding the two lines can check both.</p>`
+    : `<p>The starting ground is the park (${whole(D.park.squares)} squares), less ${whole(D.lost.squares)} squares with forest loss in 2021 to 2025. Ground with a clearing confirmed in 2026 leaves it for good.</p>`)
+    + `<p>The watcher read: ${Object.entries(f.read).map(([source, what]) => `${source}, ${what.replace(/\d{4}-\d{2}-\d{2}/g, short)}`).join("; ")}.</p>`
+    + (roots ? `<p>Hidden claims are checked against a second root over the same squares, made with a hash that is cheap to check inside a proof. The two are tied only by this: anyone can build both from the same squares.</p>
+       <p class="roots mono">undisputed ${asHex(roots.undisputed)}<br>standing ${asHex(roots.standing)}</p>` : "");
+}
+
+const mapRead = (f) => { const found = Object.values(f.read).map((what) => /map of (\d{4}-\d{2}-\d{2})/.exec(what)).find(Boolean); return found ? found[1] : f.date; };
+function show() {
+  const f = F[friday];
+  $("slider").value = friday;
+  $("slider").setAttribute("aria-valuetext", short(f.date));
+  $("date").textContent = long(f.date);
+  $("read").textContent = `Friday ${friday + 1} of ${N} · alerts as the University of Maryland published them on ${short(mapRead(f))}`;
+  showLine();
+  markGrid();
+  showRecord();
+  showTable();
+  showBehind();
+  drawMap();
+  toAddress();
+}
+
+function go(k) { friday = Math.max(0, Math.min(N - 1, k)); show(); }
+function choose(i, keep) {
+  const was = chosen;
+  chosen = chosen === i && !keep ? null : i;
+  if (chosen !== was && view === "grower") frame();
+  show();
+}
+function seeAs(who) {
+  view = who;
+  $("as-grower").setAttribute("aria-pressed", who === "grower");
+  $("as-buyer").setAttribute("aria-pressed", who === "buyer");
+  nameGrid();
+  frame();
+  show();
+}
+function play() {
+  if (playing) { clearInterval(playing); playing = null; $("play").textContent = "Play"; return; }
+  if (friday === N - 1) go(0);
+  $("play").textContent = "Pause";
+  playing = setInterval(() => { if (friday === N - 1) return play(); go(friday + 1); }, 1400);
+}
+
+// ---- the map. Everything above is complete without it.
+let drawMap = () => {}, frame = () => {};
+if (typeof L === "undefined") {
+  $("map").hidden = true;
+  $("nomap").hidden = false;
+} else {
+  const CLOSE = 14; // from this zoom a plot is drawn as its square; further out, as a dot
+  const map = L.map("map", { preferCanvas: true, zoomSnap: 0.5 });
+  const pictures = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imagery &copy; Esri" }).addTo(map);
+  const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" });
+  const turned = (ring) => ring.map(([lon, lat]) => [lat, lon]);
+  const park = L.polygon(turned(D.map.park), { color: "#ffffff", weight: 1.5, dashArray: "5 4", fill: false, interactive: false }).addTo(map);
+  const lost = L.layerGroup(D.map.lost.map((ring) => L.polygon(turned(ring), { stroke: false, fillColor: "#0b0b0b", fillOpacity: 0.45, interactive: false }))).addTo(map);
+  const regions = L.layerGroup(D.regions.map((r) => L.polygon(turned(r.outline), { color: "#efefef", weight: 2, fillColor: "#efefef", fillOpacity: 0.18, interactive: false })));
+  const alerts = L.layerGroup().addTo(map), reviews = L.layerGroup().addTo(map), plots = L.layerGroup().addTo(map);
+  L.control.layers({ "Satellite": pictures, "Streets": streets }, { "Park boundary": park, "Lost 2021 to 2025": lost, "Satellite alerts": alerts, "Park service reviews": reviews }, { collapsed: true }).addTo(map);
+  const around = (i) => L.latLngBounds(turned(P[i].outline));
+  const allPlots = L.latLngBounds(P.flatMap((p) => turned(p.outline)));
+  const allRegions = L.latLngBounds(D.regions.flatMap((r) => turned(r.outline)));
+
+  const key = L.control({ position: "bottomleft" });
+  key.onAdd = () => {
+    const box = L.DomUtil.create("details", "mapkey");
+    box.open = matchMedia("(min-width: 1101px)").matches;
+    L.DomEvent.disableClickPropagation(box);
+    box.innerHTML = '<summary>Map key</summary><i style="background:#fbb315"></i>Alert, probable<br><i style="background:#dc3c3d"></i>Alert, confirmed<br>'
+      + '<i style="border:2px solid #7fd4ff;background:none"></i>Clearing reviewed by the park service<br>'
+      + '<i style="background:#0b0b0b;outline:1px solid #8a8a8a"></i>Ground lost 2021 to 2025, dimmed (not eligible)<br>'
+      + '<i style="border:1.5px dashed #fff;background:none"></i>Park boundary'
+      + '<span class="aside">The picture is Esri\'s undated basemap, not the image an alert was read from.</span>';
+    return box;
+  };
+  key.addTo(map);
+  const says = L.control({ position: "topleft" });
+  says.onAdd = () => { const box = L.DomUtil.create("div", "mapsays"); box.id = "mapsays"; return box; };
+  says.addTo(map);
+  const jumps = L.control({ position: "topright" });
+  jumps.onAdd = () => {
+    const box = L.DomUtil.create("div");
+    box.innerHTML = '<button id="to-plots">The plots</button> <button id="to-park">Whole park</button>';
+    L.DomEvent.disableClickPropagation(box);
+    return box;
+  };
+  jumps.addTo(map);
+
+  const moveTo = (bounds, atOnce) => (still || atOnce ? map.fitBounds(bounds, { animate: false }) : map.flyToBounds(bounds, { duration: 0.6 }));
+  frame = (atOnce) => {
+    if (view === "grower" && chosen !== null) {
+      // A plot is shown with about a kilometre and a half of forest around it, at a whole zoom
+      // step no closer than 16. Closer than that the pictures here are too coarse to read.
+      const bounds = around(chosen).pad(4.5), zoom = Math.min(16, Math.floor(map.getBoundsZoom(bounds)));
+      return still || atOnce ? map.setView(bounds.getCenter(), zoom, { animate: false }) : map.flyTo(bounds.getCenter(), zoom, { duration: 0.6 });
+    }
+    moveTo(view === "buyer" ? allRegions.pad(0.05) : allPlots.pad(0.25), atOnce);
+  };
+  $("to-plots").addEventListener("click", () => moveTo(allPlots.pad(0.25)));
+  $("to-park").addEventListener("click", () => moveTo(park.getBounds()));
+
+  let picturesLoaded = 0, picturesFailed = false;
+  pictures.on("tileload", () => { picturesLoaded++; if (picturesFailed) { picturesFailed = false; caption(); } });
+  pictures.on("tileerror", () => { if (!picturesLoaded && !picturesFailed) { picturesFailed = true; caption(); } });
+
+  function caption() {
+    let html;
+    if (view === "buyer") {
+      const several = D.regions.length > 1;
+      html = `<b>The buyer never sees the plots.</b> Each claim says only that the plot lies somewhere in ${several ? "one of the pale squares" : "the pale square"} (${whole(D.regions[0].km2)} km²${several ? " each" : ""}) and on the ground the watcher published.`;
+    } else if (chosen === null) {
+      html = `<b>The grower sees its own plots.</b> Each is one ${D.square_hectares.toFixed(2)} ha square of forest it is paid to keep.`;
+    } else {
+      const runs = runsOf(chosen), run = runs[runs.length - 1];
+      // Beside the record, on a wide screen, the caption says what the picture shows. Alone, it says what happened.
+      html = `<span class="what">${P[chosen].id}${withWord(run.status)}<span>${runLasted(run)}</span></span>`
+        + `<span class="happened">${runSays(chosen, run)}</span>`
+        + `<span class="shows">One ${D.square_hectares.toFixed(2)} ha square of forest. The small amber and red squares are satellite alert pixels, about 28 m across.</span>`;
+    }
+    if (picturesFailed) html += "<br><br>The satellite pictures did not load. The outlines and alerts are still exact.";
+    $("mapsays").innerHTML = $("undermap").innerHTML = html;
+  }
+
+  let alertsDrawnFor = null, reviewsDrawnFor = null;
+  function drawAlerts() {
+    const close = map.getZoom() >= CLOSE, now = friday + "|" + close;
+    if (now === alertsDrawnFor) return;
+    alertsDrawnFor = now;
+    const states = D.map.pixels.by_friday[friday], half = D.map.pixels.size_deg / 2;
+    alerts.clearLayers();
+    for (let i = 0; i < states.length; i++) {
+      if (states[i] === "0") continue;
+      const lon = D.map.pixels.lon[i], lat = D.map.pixels.lat[i];
+      const look = { stroke: false, fillColor: states[i] === "3" ? "#dc3c3d" : "#fbb315", fillOpacity: 0.9, interactive: false };
+      alerts.addLayer(close ? L.rectangle([[lat - half, lon - half], [lat + half, lon + half]], look) : L.circleMarker([lat, lon], { radius: 2, ...look }));
+    }
+  }
+  function drawReviews() {
+    if (reviewsDrawnFor === friday) return;
+    reviewsDrawnFor = friday;
+    reviews.clearLayers();
+    for (const r of D.map.reviews) {
+      if (r.reviewed > F[friday].date) continue;
+      reviews.addLayer(L.polygon(turned(r.outline), { color: "#7fd4ff", weight: 1.5, fill: false, dashArray: r.high ? null : "3 3" })
+        .bindTooltip(`${r.id}: ${r.hectares} ha, reviewed ${short(r.reviewed)}, recorded as agriculture${r.high ? "" : " (low confidence)"}`, { sticky: true }));
+    }
+  }
+  function drawPlots() {
+    plots.clearLayers();
+    if (view !== "grower") { map.addLayer(regions); return; }
+    map.removeLayer(regions);
+    const close = map.getZoom() >= CLOSE;
+    P.forEach((p, i) => {
+      const status = F[friday].plots[i].status, on = chosen === i, label = `${p.id} · ${WORD[status]}`, pick = () => choose(i);
+      if (close) {
+        plots.addLayer(L.polygon(turned(p.outline), { color: "#0b0b0b", weight: on ? 8 : 6, fill: false, interactive: false }));
+        plots.addLayer(L.polygon(turned(p.outline), { color: COLOUR[status], weight: on ? 4.5 : 3, fillColor: COLOUR[status], fillOpacity: 0.1 }).on("click", pick));
+      } else {
+        const dot = L.circleMarker([p.lat, p.lon], { radius: on ? 8 : 6, color: "#0b0b0b", weight: 2, fillColor: COLOUR[status], fillOpacity: 1 }).on("click", pick);
+        if (!on) dot.bindTooltip(label, { direction: "top", className: "plotname", offset: [0, -6] });
+        plots.addLayer(dot);
+      }
+      // A name sits above its plot, never on it, and only where names cannot collide: up close, or on the chosen plot.
+      if (close || on) {
+        const box = around(i);
+        plots.addLayer(L.tooltip({ permanent: true, direction: "top", className: "plotname", offset: [0, close ? -6 : -10] })
+          .setLatLng([close ? box.getNorth() : p.lat, (box.getWest() + box.getEast()) / 2]).setContent(label));
+      }
+    });
+  }
+  drawMap = () => { drawAlerts(); drawReviews(); drawPlots(); caption(); };
+
+  // Keep the map on whole pixels. Off them the browser softens each tile's edge and a line shows between tiles.
+  const wrap = $("mapwrap");
+  const settle = () => {
+    wrap.style.marginTop = "";
+    const over = (wrap.getBoundingClientRect().top + scrollY) % 1;
+    if (over > 0.01 && over < 0.99) wrap.style.marginTop = `${1 - over}px`;
+  };
+  settle();
+  addEventListener("resize", settle);
+  frame(true);
+  // Listened for only once the first view is set: Leaflet reports that first zoom before it can draw.
+  map.on("zoomend", () => { drawAlerts(); drawPlots(); });
+}
+
+// ---- the controls
+$("key").innerHTML = ["paid", "held", "stopped"].map(withWord).join("");
+$("slider").max = N - 1;
+$("slider").addEventListener("input", (e) => go(+e.target.value));
+$("back").addEventListener("click", () => go(friday - 1));
+$("on").addEventListener("click", () => go(friday + 1));
+$("play").addEventListener("click", play);
+$("as-grower").addEventListener("click", () => seeAs("grower"));
+$("as-buyer").addEventListener("click", () => seeAs("buyer"));
+addEventListener("hashchange", () => { fromAddress(); seeAs(view); });
+
+// ---- the notes under the register
+const items = (list) => list.filter(Boolean).map((text) => `<li>${text}</li>`).join("");
+const wide = D.park_wide, settled = wide.confirmed + wide.no_longer_listed;
+const claimTimes = C ? C.fridays.flatMap((f) => f.plots.filter((c) => c.against && !c.reused).map((c) => c.seconds)).sort((a, b) => a - b) : [];
+const claimSeconds = claimTimes.length ? Math.round(claimTimes[Math.floor(claimTimes.length / 2)]) : 0;
+const lifted = P.findIndex((p) => p.role === "alert no longer listed");
+const quietPlots = P.filter((p) => p.role === "quiet").length;
+const NUMBER = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const firstStop = F.find((f) => f.change && f.events.some((event) => event.what === "stopped"));
+
+$("story").innerHTML = items([
+  `<b>The promise.</b> Since 2011, families living inside this forest have signed agreements with Conservation International and Peru's park service: stop clearing, and get help growing coffee. About 1,211 have been signed.`,
+  `<b>The coffee.</b> Almost 400 of those growers sell through one co-op, COOPBAM, which has exported more than 1,500 tonnes.`,
+  `<b>The step this adds.</b> The same promise, checked each Friday against public alerts and paid by the plot, without a public list of who is paid for which piece of forest.`,
+  `<b>Whose story.</b> It is <a href="https://www.conservation.org/blog/a-peruvian-forest-was-vanishing-coffee-and-a-communitys-trust-saved-it">Conservation International's published account</a>. Nobody named in it takes part in this replay or has endorsed it.`,
+]);
+$("real").innerHTML = items([
+  `<b>The alerts.</b> The GLAD Landsat alerts of the University of Maryland, read from the map it published on each of ${D.maps.count} days (${short(D.maps.first)} to ${short(D.maps.last)} ${dateOf(D.maps.last).y}). Probable and confirmed are its own calls on those days.`,
+  `<b>The reviews.</b> ${wide.reviews} clearings the Peruvian park service, SERNANP, reviewed in this park in 2026, each counted from its review date. It records the cause of every one as agriculture.`,
+  `<b>The starting ground.</b> The park boundary, less the ${whole(D.lost.pixel_hectares)} ha of forest lost in 2021 to 2025 on the Hansen global forest change map.`,
+  `<b>The lines and proofs.</b> Made by burin-core ${D.burin} for all ${N} Fridays. The whole replay computes in under a second.`,
+  C ? `<b>The hidden claims.</b> ${C.made} made and checked, ${C.reused} reused. Each took about ${claimSeconds} seconds on a laptop, and a claim is reused while the ground it was made against is unchanged.` : `<b>The hidden claims</b> have not been made yet.`,
+]);
+$("ours").innerHTML = items([
+  `<b>The ten plots.</b> Not real farms. ${NUMBER[quietPlots]} sit on quiet forest. ${NUMBER[P.length - quietPlots]} were placed, with hindsight, where a real alert appeared, one for each way an alert can end.`,
+  `<b>The money.</b> ${money(D.rate_cents)} per plot per week is a made-up rate, and the payments are rows in this replay. Nothing was sent on any network.`,
+  `<b>The rule.</b> The watcher here is fixed code. One plot is one square, and a single alert pixel anywhere in it counts.`,
+  `<b>What a buyer can still work out.</b> A plot that stays paid stays hidden among ${whole(F[0].undisputed.squares)} squares. A plot that is held or stopped is one of the few squares that changed that week${firstStop ? ` (${firstStop.change.left_squares} left standing ground on ${short(firstStop.date)})` : ""}, so the buyer can tell that this grower had enrolled that ground.`,
+  `<b>Enrolment.</b> Nothing here shows that a plot is land its grower really holds. Someone the buyer trusts has to settle that.`,
+  `<b>Not built yet:</b> the watcher and grower as agents, the watcher's record under a public name, the weekly payments on a public ledger, and a page where anyone can draw a plot.`,
+]);
+$("whyhold").innerHTML = items([
+  `<b>Stop at the first alert:</b> ${lifted >= 0 ? P[lifted].id + "'s grower" : "a grower"} loses ${money(D.simpler_rules.stop_at_first_alert_withholds)} over an alert that was never confirmed.`,
+  `<b>Keep paying until it is confirmed:</b> ${money(D.simpler_rules.pay_until_confirmed_pays_for_cleared)} is paid for ground that was being cleared.`,
+  `<b>Hold:</b> neither happens. ${money(D.totals.paid)} is paid, ${money(D.totals.returned)} goes back to the buyer, and ${money(D.totals.held)} is still held on ${short(F[N - 1].date)} for an alert nobody has settled.`,
+  lifted >= 0 ? `<b>Holding is not free.</b> ${P[lifted].id}'s grower waited ${F.filter((f) => f.plots[lifted].status === "held").length} weeks for ${money(Math.max(...F.map((f) => f.plots[lifted].released)))}. Settling doubt sooner, for example by paying for a second look, is where the watcher has to be smart.` : "",
+  `<b>Across the whole park</b> in these weeks, ${whole(settled)} probable alert pixels were settled: ${whole(wide.confirmed)} confirmed, ${whole(wide.no_longer_listed)} no longer listed. About one in ${Math.round(settled / wide.no_longer_listed)} went away without being confirmed. Confirmation took a median of ${wide.median_days_to_confirm} days.`,
+]);
+
+$("as-grower").setAttribute("aria-pressed", view === "grower");
+$("as-buyer").setAttribute("aria-pressed", view === "buyer");
+buildGrid();
+nameGrid();
+show();
+</script>
+</body>
+</html>
