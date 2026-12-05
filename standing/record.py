@@ -21,16 +21,43 @@ Invariant
 """
 from __future__ import annotations
 
+import hashlib
+import json
+from collections.abc import Mapping
 from typing import Any
 
+import burin
+
+from standing import ground
 from standing.friday import Change, Friday
 
 
 def record(friday: Friday, found: Change | None = None) -> dict[str, Any]:
     """The record for a Friday. `found` is its change against the previous Friday, if any."""
-    raise NotImplementedError
+    return {
+        "date": friday.day.isoformat(),
+        "read": dict(friday.read),
+        "standing": _piece(friday.standing),
+        "undisputed": _piece(friday.undisputed),
+        "change": None if found is None else {
+            "left_squares": found.left.leaf_count(),
+            "left_proof": _by_digest(found.left_proof),
+            "within_proof": _by_digest(found.within_proof),
+        },
+        "proof_roots": None,
+    }
 
 
-def to_bytes(document: dict[str, Any]) -> bytes:
+def to_bytes(document: Mapping[str, Any]) -> bytes:
     """A record as bytes: JSON with sorted keys and no spare spaces, so equal records are equal bytes."""
-    raise NotImplementedError
+    return json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _piece(held: burin.Tree) -> dict[str, Any]:
+    count = held.leaf_count()
+    return {"line": ground.line(held), "squares": count, "hectares": round(ground.hectares(count), 2)}
+
+
+def _by_digest(proof: Mapping[str, Any]) -> dict[str, Any]:
+    raw = to_bytes(dict(proof))
+    return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
