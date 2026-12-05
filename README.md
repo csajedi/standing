@@ -61,4 +61,19 @@ service's reviews are real public data. The plots, the rate and the payments are
 
 ## Status
 
-Nothing runs yet. So far: this page and the notes on the first draft.
+| Part | State |
+|---|---|
+| Theory and architecture | Written: [THEORY.md](THEORY.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
+| The core: ground, evidence, a Friday, money, the record | Written and tested |
+| The three sources of evidence | Written and tested against the real files |
+| The replay of fourteen Fridays | Runs, and matches the first draft to the cent |
+| The hidden claim | Statement and tests only |
+| The page | Not started |
+| Publishing under a name, paying on a ledger, the watcher's decision | Not started, and not yet specified |
+
+## Running it
+
+```
+uv run pytest               # the tests
+uv run python -m replay.run # fourteen Fridays, written to out/
+```
