@@ -1,0 +1,58 @@
+{
+ "about": "Ten plots of ours. They are not real farms. Each is one square of forest that a grower is paid to keep. They were chosen on 5 December 2026 with hindsight, so that each ending appears once: the clearest example of each of four endings, and six quiet squares 0.4 to 3 km from the first.",
+ "first_friday": "2026-09-04",
+ "last_friday": "2026-12-04",
+ "rate_cents": 250,
+ "plots": [
+  {
+   "id": "P01",
+   "square": "O4805304531",
+   "role": "settled by a park service review"
+  },
+  {
+   "id": "P02",
+   "square": "O4805311776",
+   "role": "quiet"
+  },
+  {
+   "id": "P03",
+   "square": "O4805312366",
+   "role": "quiet"
+  },
+  {
+   "id": "P04",
+   "square": "O4805312786",
+   "role": "quiet"
+  },
+  {
+   "id": "P05",
+   "square": "O4805313408",
+   "role": "still open"
+  },
+  {
+   "id": "P06",
+   "square": "O4805314740",
+   "role": "quiet"
+  },
+  {
+   "id": "P07",
+   "square": "O4805315303",
+   "role": "confirmed by satellite"
+  },
+  {
+   "id": "P08",
+   "square": "O4805315750",
+   "role": "quiet"
+  },
+  {
+   "id": "P09",
+   "square": "O4805318030",
+   "role": "quiet"
+  },
+  {
+   "id": "P10",
+   "square": "O4805734312",
+   "role": "alert no longer listed"
+  }
+ ]
+}
