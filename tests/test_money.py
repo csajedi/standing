@@ -105,12 +105,13 @@ def test_every_move_names_its_friday_and_its_plot():
         assert move.memo.endswith((" P1", " P2"))
 
 
-def test_the_pool_cannot_be_overdrawn():
+def test_a_friday_the_pool_cannot_cover_moves_nothing():
     (f1,) = fridays({})
     ledger = Ledger(RATE)  # enough for one plot, not two
     with pytest.raises(Overdrawn):
         settle(ledger, f1, PLOTS, RATE)
-    assert ledger.total() == RATE
+    assert ledger.moves == ()
+    assert ledger.balance(POOL) == RATE
 
 
 def test_a_move_of_nothing_is_refused():
