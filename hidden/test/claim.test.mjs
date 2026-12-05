@@ -2,8 +2,8 @@
 // Needs build/ from setup.sh.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import test from "node:test";
-import { DEPTH, FILES, NoClaim, check, claim, grower, prove, read } from "../claim.mjs";
+import test, { after } from "node:test";
+import { DEPTH, FILES, NoClaim, check, claim, done, grower, prove, read } from "../claim.mjs";
 import { proofTrees } from "../tree.mjs";
 
 const built = fs.existsSync(new URL(`../${FILES.zkey}`, import.meta.url));
@@ -20,6 +20,8 @@ const T = await proofTrees(DEPTH);
 const me = grower(T, MINE, SALT);
 const ground = T.ground(ON_THE_GROUND.map(T.path));
 let first; // the claim for P07, reused by later tests
+
+after(done);
 
 test("a plot on the ground makes a claim that checks", opts, async () => {
   first = await claim(me, P07, ground, ACCOUNT);
