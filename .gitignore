@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.env
+
+# everything that is built: results, proofs, and the grower's secret salt
+out/
+hidden/build/
+hidden/bin/
