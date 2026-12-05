@@ -34,7 +34,8 @@ from typing import Any
 
 import burin
 
-from standing.evidence import Finding, Reading
+from standing import ground
+from standing.evidence import Finding, Reading, Verdict
 from standing.ground import Polygon
 
 
@@ -56,12 +57,15 @@ class Start:
     @staticmethod
     def of(park: Polygon, lost: Iterable[int]) -> Start:
         """From the park's boundary and the squares lost before the start."""
-        raise NotImplementedError
+        return Start.of_squares(ground.inside(park), lost)
 
     @staticmethod
     def of_squares(park: Iterable[int], lost: Iterable[int] = ()) -> Start:
         """From a list of the park's squares. For small examples and tests."""
-        raise NotImplementedError
+        all_of_it = frozenset(int(square) for square in park)
+        gone = frozenset(int(square) for square in lost) & all_of_it
+        whole = ground.tree(all_of_it)
+        return Start(whole, gone, whole.difference(ground.tree(gone)))
 
 
 @dataclass(frozen=True)
@@ -80,19 +84,21 @@ class Friday:
 
     @property
     def standing_line(self) -> str:
-        raise NotImplementedError
+        return ground.line(self.standing)
 
     @property
     def undisputed_line(self) -> str:
-        raise NotImplementedError
+        return ground.line(self.undisputed)
 
     def status(self, square: int) -> Status:
         """Paid, held or stopped, by two membership tests."""
-        raise NotImplementedError
+        if self.undisputed.covers(square):
+            return Status.PAID
+        return Status.HELD if self.standing.covers(square) else Status.STOPPED
 
     def reasons(self, square: int) -> tuple[Finding, ...]:
         """The findings that hold or stop this square. Empty for a paid square."""
-        raise NotImplementedError
+        return self.findings.get(square, ())
 
 
 def friday(start: Start, day: dt.date, readings: Sequence[Reading], previous: Friday | None = None) -> Friday:
@@ -101,7 +107,34 @@ def friday(start: Start, day: dt.date, readings: Sequence[Reading], previous: Fr
     Raises ValueError if `day` is not after `previous.day`, or if any finding is published
     after `day`.
     """
-    raise NotImplementedError
+    if previous is not None and day <= previous.day:
+        raise ValueError(f"{day} is not after the previous Friday, {previous.day}")
+
+    confirmed: dict[int, list[Finding]] = {}
+    probable: dict[int, list[Finding]] = {}
+    for reading in readings:
+        for finding in reading.findings:
+            if finding.published > day:
+                raise ValueError(f"{reading.source} gave a finding published {finding.published}, after {day}")
+            if not start.ground.covers(finding.square):
+                continue  # outside the park, or lost before the start
+            said = confirmed if finding.verdict is Verdict.CONFIRMED else probable
+            said.setdefault(finding.square, []).append(finding)
+
+    already = previous.cleared if previous is not None else frozenset()
+    cleared = already | confirmed.keys()
+    doubt = frozenset(probable) - cleared
+    standing = start.ground.difference(ground.tree(cleared))
+    undisputed = standing.difference(ground.tree(doubt))
+
+    # A cleared square keeps the findings that first stopped it, whatever its source says later.
+    findings: dict[int, tuple[Finding, ...]] = {}
+    for square in cleared:
+        findings[square] = previous.findings[square] if square in already else tuple(confirmed[square])
+    for square in doubt:
+        findings[square] = tuple(probable[square])
+
+    return Friday(day, {reading.source: reading.what for reading in readings}, cleared, doubt, standing, undisputed, findings)
 
 
 @dataclass(frozen=True)
@@ -117,9 +150,28 @@ class Change:
 
 def change(previous: Friday, current: Friday) -> Change:
     """The squares that left standing ground, and the two proofs."""
-    raise NotImplementedError
+    within = current.standing.prove_relation(previous.standing, "within")
+    if within is None:
+        raise ValueError(f"standing ground on {current.day} is not within that of {previous.day}")
+    return Change(
+        left=previous.standing.difference(current.standing),
+        left_proof=previous.standing.prove(current.standing, "difference"),
+        within_proof=within.to_json(),
+    )
 
 
 def check_change(previous_line: str, current_line: str, found: Change) -> bool:
     """Whether the proofs hold for these two lines. Needs neither Friday's ground."""
-    raise NotImplementedError
+    try:
+        before, after = burin.Fingerprint.parse(previous_line), burin.Fingerprint.parse(current_line)
+        proof = found.left_proof
+        return (
+            proof.get("op") == "difference"
+            and proof.get("root_a") == before.root_hex
+            and proof.get("root_b") == after.root_hex
+            and proof.get("root_c") == found.left.root_hex
+            and burin.verify_setop(dict(proof))
+            and after.check_relation("within", before, dict(found.within_proof))
+        )
+    except (burin.InvalidProof, ValueError):
+        return False
