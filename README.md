@@ -67,13 +67,32 @@ service's reviews are real public data. The plots, the rate and the payments are
 | The core: ground, evidence, a Friday, money, the record | Written and tested |
 | The three sources of evidence | Written and tested against the real files |
 | The replay of fourteen Fridays | Runs, and matches the first draft to the cent |
-| The hidden claim | Statement and tests only |
-| The page | Not started |
+| The hidden claim | Written and tested: the circuit, its tree, making and checking a claim |
+| The grower's claims for the fourteen Fridays | Made and checked: 101, with 24 reused, as in the first draft |
+| The page | Written. Open `out/index.html` after building it |
 | Publishing under a name, paying on a ledger, the watcher's decision | Not started, and not yet specified |
 
 ## Running it
 
 ```
-uv run pytest               # the tests
-uv run python -m replay.run # fourteen Fridays, written to out/
+uv run pytest                  # 62 tests, including that this draft matches the first
+uv run python -m replay.run    # fourteen Fridays, written to out/
+uv run python -m replay.build  # the page, written to out/index.html
 ```
+
+The hidden claims need a compiler and a setup file that are not in this repository;
+`hidden/setup.sh` says where to get them.
+
+```
+cd hidden && npm install && ./setup.sh && npm test   # the circuit and its tests
+node replay/claims.mjs                               # the fourteen Fridays' claims, about 13 minutes
+```
+
+## What is still owed
+
+- A fetcher for the public data, tested by producing the files in `data/`.
+- The three live parts, each of which needs a section in THEORY.md before it gets code:
+  publishing the record under a name, paying on a public ledger, and the watcher's decision to
+  pay for a second look.
+- A licence for this repository, and a check of each data publisher's terms.
+- A name. "Standing" is a working title.
