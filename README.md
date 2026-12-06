@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="https://csajedi.github.io/standing/"><b>Live demo</b></a> ·
   <a href="https://hashscan.io/testnet/topic/0.0.11764591"><b>Live log on Hedera</b></a> ·
   <a href="https://hashscan.io/testnet/transaction/0.0.11764196@1796571690.034859327">A swap on SaucerSwap</a> ·
   <a href="https://pypi.org/project/burin-core/">Built on burin</a> ·
