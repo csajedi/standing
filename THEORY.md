@@ -266,10 +266,34 @@ Each of these is a predicted limit, not a bug.
 | Money | Exact: whole cents, every move two-sided. | The total is checked every Friday. |
 | The ten plots | Chosen by us, with hindsight, so that each ending appears. | Said wherever they are shown. |
 
+## 8. The watcher's decision
+
+Added on 6 December, with the code, not before it as the other sections were.
+
+The buyer's pool is in one currency (HBAR) and growers are paid in another. Each Friday the
+watcher decides how much to convert.
+
+- **Owed money** has one future. It is converted today.
+- **Held money** has two. If the alert goes away it is paid to the grower, in the grower's
+  token. If the alert is confirmed it goes back to the buyer, in HBAR.
+- **The cost of converting held money now** is the pool's fee, 30 bps, and the price risk until
+  it settles. If it then goes back to the buyer, the fee is paid a second time.
+- **The cost of waiting** is nothing extra: the fee is paid once, on the day the doubt lifts.
+- So held money should be converted early only if it is likely to be paid out and the price is
+  expected to get worse. In this forest 67 percent of settled alerts were confirmed, so the
+  default is to wait.
+
+The model is given what the paying side can see: the two lines, what is owed, what is held and
+for how long by tag, what became of past alerts, and a live quote with its price impact. It
+never sees where a plot is. It answers with a choice and a reason for each held amount.
+
+Code holds that answer to limits the model cannot change: a cap on the amount, a cap on
+slippage, a ceiling on price impact, never more than is owed plus held, one named pool, and a
+stop switch. The record, the decision with its brief and reasons, whatever the limits changed,
+and the action are each written to a public log.
+
 ## Not yet specified
 
-Three parts of the story have no theory here yet, because they were never built and nothing can
-be measured: publishing each record under a name the watcher controls, settling the moves on a
-public ledger, and the watcher's one real decision, which is whether to pay for a second look
-at a square in doubt. ARCHITECTURE.md gives each a place to attach. Each gets a section here
-before it gets code.
+Paying into growers' own accounts, publishing the record under a name the watcher controls,
+and the watcher's other decision, which is whether to pay for a second look at a square in
+doubt.
