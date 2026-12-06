@@ -10,6 +10,8 @@ Kept here, and out of the README and the page, so those say what this is.
   whole tally of what became of past alerts.
 - The money is test money, in which one dollar stands for a tenth of an HBAR.
 - The model is asked through the Claude command line, signed in on the machine that runs it.
+- The watcher keeps no memory of what it has already converted. A held amount it converts early
+  is counted again the next Friday, and again when it is paid out.
 
 ## The replay
 

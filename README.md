@@ -86,9 +86,34 @@ The watcher is an AI agent with one decision to make each Friday, and it makes i
 | First decision | [transaction](https://hashscan.io/testnet/transaction/0.0.11764196@1796571250.252644836) |
 | First swap, 5 HBAR on SaucerSwap | [transaction](https://hashscan.io/testnet/transaction/0.0.11764196@1796571249.159157700) |
 
-On that first run, for Friday 4 December, the model chose to convert the $50.00 owed and to
-leave the $7.50 held in HBAR, because 67 percent of past alerts here were confirmed and money
-that goes back to the buyer would have paid the pool's fee twice.
+### A season of decisions
+
+The watcher has run all fourteen Fridays on Hedera: 14 records, 14 decisions and
+14 swaps, 34 HBAR in all, in 63 messages on its log.
+
+- **It leaves held money alone.** For eleven Fridays it converted only what was owed, because
+  two alerts in three here end up confirmed and that money goes back to the buyer.
+- **Until the evidence changes.** On 20 November one plot had been held for twelve Fridays, far
+  longer than an alert takes to confirm. The model converted that plot's money early and left
+  the newer hold alone. Its reason, from the log: "Held 12 Fridays (84 days), about five times the 17-day median to confirm, so confirmation is now unlikely and the 3000 cents most likely goes to the grower, at only 1 bps impact today."
+- **It was right.** Two Fridays later that alert was gone and the grower was paid.
+
+| Friday | Owed, converted | Held | The model's call on held money | Swap |
+|---|---|---|---|---|
+| 2026-09-04 | $22.50 | 1 plot | left all $2.50 in HBAR | [2.25 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571288.868570532) |
+| 2026-09-11 | $17.50 | 3 plots | left all $10.00 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571312.760929065) |
+| 2026-09-18 | $17.50 | 3 plots | left all $17.50 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571342.124191991) |
+| 2026-09-25 | $17.50 | 3 plots | left all $25.00 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571380.438842522) |
+| 2026-10-02 | $17.50 | 2 plots | left all $22.50 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571412.883121784) |
+| 2026-10-09 | $17.50 | 2 plots | left all $27.50 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571473.123776591) |
+| 2026-10-16 | $17.50 | 2 plots | left all $32.50 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571497.589176379) |
+| 2026-10-23 | $17.50 | 2 plots | left all $37.50 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571528.620383142) |
+| 2026-10-30 | $17.50 | 2 plots | left all $42.50 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571559.219260975) |
+| 2026-11-06 | $17.50 | 1 plot | left all $25.00 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571602.675872313) |
+| 2026-11-13 | $17.50 | 1 plot | left all $27.50 in HBAR | [1.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571627.390037936) |
+| 2026-11-20 | $15.00 | 2 plots | converted 1 of 2 held amounts | [4.5 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571690.034859327) |
+| 2026-11-27 | $15.00 | 2 plots | converted 1 of 2 held amounts | [4.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571727.938675293) |
+| 2026-12-04 | $50.00 | 1 plot | left all $7.50 in HBAR | [5 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571249.159157700) |
 
 ```
 node watcher/friday.mjs --dry        # a live quote and a real decision, nothing sent
