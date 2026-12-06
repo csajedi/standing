@@ -116,6 +116,12 @@ details { margin-top: 0.25rem; }
 summary { cursor: pointer; padding: 0.5rem 0; }
 details table { margin-top: 0; }
 .behind p { margin-top: 0.375rem; max-width: 80ch; }
+.fold { margin-top: 0; }
+.fold > summary { padding: 0; }
+.fold > summary h2 { display: inline; }
+.foot { padding: 0 1.5rem 0.75rem 0.75rem; }
+.notesfold { padding: 0 1.5rem 2rem 0.75rem; }
+.notesfold .notes { padding: 0.75rem 0 0; }
 .roots { font-size: 0.8125rem; overflow-wrap: anywhere; }
 
 .notes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2rem; padding: 0 1.5rem 2rem 0.75rem; }
@@ -182,7 +188,7 @@ details table { margin-top: 0; }
         <button id="as-buyer" aria-pressed="false">Buyer's view</button>
       </div>
     </div>
-    <p class="cap">Real alerts in Peru's Alto Mayo Protected Forest, replayed over ten made-up plots.</p>
+    <p class="cap">Real alerts · Alto Mayo Protected Forest, Peru · ten made-up plots</p>
     <div id="date" class="date"></div>
     <p id="read" class="cap"></p>
     <div class="steps">
@@ -202,12 +208,11 @@ details table { margin-top: 0; }
     <p class="undermap" id="undermap"></p>
 
     <section class="line" aria-label="What the watcher published this Friday">
-      <div class="between"><h2>Standing ground this Friday, as one line</h2><span class="cap" id="standing-count"></span></div>
+      <div class="between"><h2>Standing ground</h2><span class="cap" id="standing-count"></span></div>
       <div class="lineof"><span class="lead mono" id="standing-lead"></span><span class="hex big mono" id="standing-hex"></span></div>
       <p class="cap" id="standing-says"></p>
-      <div class="between"><h3>Undisputed ground: standing, with no open alert</h3><span class="cap" id="undisputed-count"></span></div>
+      <div class="between"><h3>Undisputed ground</h3><span class="cap" id="undisputed-count"></span></div>
       <div class="lineof"><span class="hex small mono" id="undisputed-hex"></span></div>
-      <p class="cap">On undisputed ground a plot is paid. On standing ground only, its payment is held. On neither, it is stopped.</p>
     </section>
 
     <div class="story">
@@ -228,7 +233,7 @@ details table { margin-top: 0; }
     </div>
 
     <section aria-labelledby="all-title">
-      <h2 id="all-title"></h2>
+      <details class="fold"><summary><h2 id="all-title"></h2></summary>
       <table role="table" id="changed">
         <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
         <thead role="rowgroup"><tr role="row"><th role="columnheader" class="h-plot">Plot</th><th role="columnheader">Status</th><th role="columnheader" class="amount">This Friday</th><th role="columnheader" class="h-why">Why, and the hidden claim</th></tr></thead>
@@ -243,21 +248,25 @@ details table { margin-top: 0; }
         </table>
       </details>
       <p class="cap" id="all-foot"></p>
+      </details>
     </section>
 
     <section class="behind" aria-labelledby="behind-title">
-      <h2 id="behind-title">Behind this Friday's lines</h2>
-      <div id="behind"></div>
+      <details class="fold"><summary><h2 id="behind-title">Behind this Friday's lines</h2></summary>
+      <div id="behind"></div></details>
     </section>
   </div>
 </main>
 
+<p class="cap foot">Live on Hedera: <a href="https://hashscan.io/testnet/topic/0.0.11764591">the watcher's log</a> · <a href="https://hashscan.io/testnet/account/0.0.11764196">its account</a> · built on <a href="https://pypi.org/project/burin-core/">burin</a></p>
+<details class="fold notesfold"><summary><h2>Notes</h2></summary>
 <section class="notes" aria-label="Notes">
   <div><h2>The story this extends</h2><ul id="story"></ul></div>
   <div><h2>What is real</h2><ul id="real"></ul></div>
   <div><h2>Live on Hedera</h2><ul id="ours"></ul></div>
   <div><h2>Why hold, and not something simpler</h2><ul id="whyhold"></ul></div>
 </section>
+</details>
 
 <!--LEAFLET_JS-->
 <script>
@@ -318,17 +327,16 @@ const nameOf = (i) => (view === "grower" ? P[i].id : tagOf(i));
 function why(k, i) {
   const row = F[k].plots[i];
   if (view === "grower") return row.why;
-  if (row.status === "paid") return "A claim shows that one of this grower's plots is on undisputed ground." + (row.released ? ` ${money(row.released)} held earlier is paid out.` : "");
-  if (row.status === "held") return "A claim shows it is on standing ground. None could be made against undisputed ground.";
-  return "No claim was shown this Friday.";
+  if (row.status === "paid") return "Claim checked: on undisputed ground" + (row.released ? ` · ${money(row.released)} held earlier is paid out` : "");
+  if (row.status === "held") return "Claim checked: on standing ground only";
+  return "No claim shown";
 }
 function claimSays(k, i) {
   const c = claimOf(k, i);
-  if (!c) return "The hidden claim has not been made yet.";
-  if (!c.against) return view === "grower" ? "No hidden claim can be made: the plot is on neither ground." : "No hidden claim was shown.";
-  if (c.reused) return `Hidden claim: an earlier one still holds, because the ${c.against} ground has not changed.`;
-  const ground = c.against === "undisputed" ? "undisputed ground" : "standing ground only";
-  return `Hidden claim: ${c.bytes.toLocaleString("en-US")} bytes, checked against ${ground}, made in ${c.seconds.toFixed(0)} s.`;
+  if (!c) return "No claim made yet";
+  if (!c.against) return view === "grower" ? "No claim possible" : "No claim shown";
+  if (c.reused) return "Hidden claim · earlier proof still valid";
+  return `Hidden claim · ${c.bytes.toLocaleString("en-US")} bytes · ${c.seconds.toFixed(0)} s · ${c.against} ground`;
 }
 // A plot's history as runs of one status, up to the Friday on screen.
 function runsOf(i) {
@@ -417,13 +425,12 @@ function showLine() {
   $("standing-lead").textContent = lead;
   $("standing-hex").innerHTML = inEights(hex);
   $("standing-count").textContent = `${whole(f.standing.squares)} squares · ${whole(f.standing.hectares)} ha`;
-  $("standing-says").textContent = "Each Friday a watcher publishes the ground still standing, and burin turns it into one line. Anyone with the same public data gets the same line. "
-    + (!before ? "This is the first Friday of the replay: the park, less the ground lost since 2021."
-      : before.standing.line === f.standing.line ? "It is the same line as last Friday: no ground was lost."
-      : `It is a new line: ${some(change.left_squares, "square")} (${whole(change.left_hectares)} ha) ${change.left_squares === 1 ? "was" : "were"} lost since last Friday and none came back, checked against last Friday's line.`);
+  $("standing-says").textContent = !before ? "The park, less ground lost since 2021"
+    : before.standing.line === f.standing.line ? "Same line as last Friday"
+    : `New line · ${some(change.left_squares, "square")} lost since last Friday`;
   $("undisputed-hex").innerHTML = inEights(halves(f.undisputed.line)[1]);
   $("undisputed-count").textContent = `${whole(f.undisputed.squares)} squares`
-    + (before ? (before.undisputed.line === f.undisputed.line ? " · the same line as last Friday" : " · a new line") : "");
+    + (before ? (before.undisputed.line === f.undisputed.line ? " · same line" : " · new line") : "");
   // The line is stamped afresh only when it differs from the one last on screen.
   const big = $("standing-hex");
   big.classList.remove("stamped");
@@ -441,9 +448,7 @@ function markGrid() {
   grid.querySelectorAll(".rowname").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.i === chosen));
   const f = F[friday], released = f.plots.reduce((sum, row) => sum + row.released, 0);
   const returned = F.slice(0, friday + 1).reduce((sum, x) => sum + x.returned, 0);
-  $("ledger").innerHTML = `This Friday: <b>${money(f.paid_out)}</b> paid to ${some(f.paid, "plot")}${released ? ` (${money(released)} of it held earlier)` : ""}`
-    + ` · <b>${money(f.held_total)}</b> held for ${f.held ? some(f.held, "plot") : "no plot"}`
-    + ` · <b>${money(returned)}</b> returned so far.`;
+  $("ledger").innerHTML = `<b>${money(f.paid_out)}</b> paid · <b>${money(f.held_total)}</b> held · <b>${money(returned)}</b> returned so far`;
 }
 
 function showRecord() {
@@ -457,7 +462,7 @@ function showRecord() {
         return `<li><span class="when mono">${nameOf(j)}</span><span><span class="what">${withWord(status)}</span>${view === "grower" ? event.text : why(friday, j)}</span></li>`;
       }).join("")
       : '<li><span></span><span class="soft">Nothing changed for these ten plots.</span></li>';
-    $("record-foot").textContent = "Choose a plot in the grid to read its record.";
+    $("record-foot").textContent = "Choose a plot in the grid";
     return;
   }
   const soFar = F.slice(0, friday + 1).map((x) => x.plots[i]);
@@ -465,12 +470,10 @@ function showRecord() {
   $("record-title").innerHTML = view === "grower"
     ? `${P[i].id}'s record <span class="cap">square <span class="mono">${P[i].square}</span></span>`
     : `The record of tag <span class="mono">${tagOf(i)}</span>`;
-  $("record-sums").innerHTML = `Paid to date ${money(paid)} · held now ${money(f.plots[i].held)} · returned to the buyer ${money(returned)}<br>${claimSays(friday, i)}`;
+  $("record-sums").innerHTML = `Paid ${money(paid)} · held ${money(f.plots[i].held)} · returned ${money(returned)}<br>${claimSays(friday, i)}`;
   $("record").innerHTML = runsOf(i).map((run) =>
     `<li><span class="when">${short(F[run.from].date)}</span><span><span class="what">${withWord(run.status)}<span class="soft">${runLasted(run)}</span></span>${runSays(i, run)}</span></li>`).join("");
-  $("record-foot").textContent = view === "grower"
-    ? "The square is where the plot is. The grower's agent never publishes it."
-    : "The tag is the same every Friday for the same plot, so no plot can be paid twice. It says nothing about where the plot is.";
+  $("record-foot").textContent = "";
 }
 
 function showTable() {
@@ -483,7 +486,7 @@ function showTable() {
       <td role="cell" class="t-why">${why(friday, i)}<span class="claim cap">${claimSays(friday, i)}</span></td></tr>`;
   const quiet = (row) => row.status === "paid" && !row.released;
   const all = f.plots.map((row, i) => [row, i]), changed = all.filter(([row]) => !quiet(row)), others = all.filter(([row]) => quiet(row));
-  $("all-title").textContent = view === "grower" ? "All ten plots this Friday, as the grower's agent sees them" : "All ten plots this Friday, as the buyer sees them";
+  $("all-title").textContent = "All ten plots this Friday";
   document.querySelectorAll(".h-plot").forEach((th) => (th.textContent = view === "grower" ? "Plot" : "Plot tag"));
   document.querySelectorAll(".h-why").forEach((th) => (th.textContent = view === "grower" ? "Why, and the hidden claim" : "What the buyer learns, and the claim"));
   $("changed").hidden = !changed.length;
@@ -517,7 +520,7 @@ function show() {
   $("slider").value = friday;
   $("slider").setAttribute("aria-valuetext", short(f.date));
   $("date").textContent = long(f.date);
-  $("read").textContent = `Friday ${friday + 1} of ${N} · alerts as the University of Maryland published them on ${short(mapRead(f))}`;
+  $("read").textContent = `Friday ${friday + 1} of ${N} · alerts published ${short(mapRead(f))}`;
   showLine();
   markGrid();
   showRecord();
@@ -572,7 +575,7 @@ if (typeof L === "undefined") {
   const key = L.control({ position: "bottomleft" });
   key.onAdd = () => {
     const box = L.DomUtil.create("details", "mapkey");
-    box.open = matchMedia("(min-width: 1101px)").matches;
+    box.open = false;
     L.DomEvent.disableClickPropagation(box);
     box.innerHTML = '<summary>Map key</summary><i style="background:#fbb315"></i>Alert, probable<br><i style="background:#dc3c3d"></i>Alert, confirmed<br>'
       + '<i style="border:2px solid #7fd4ff;background:none"></i>Clearing reviewed by the park service<br>'
@@ -614,18 +617,14 @@ if (typeof L === "undefined") {
   function caption() {
     let html;
     if (view === "buyer") {
-      const several = D.regions.length > 1;
-      html = `<b>The buyer never sees the plots.</b> Each claim says only that the plot lies somewhere in ${several ? "one of the pale squares" : "the pale square"} (${whole(D.regions[0].km2)} km²${several ? " each" : ""}) and on the ground the watcher published.`;
+      html = `<b>The buyer sees regions, never plots</b> · ${whole(D.regions[0].km2)} km² each`;
     } else if (chosen === null) {
-      html = `<b>The grower sees its own plots.</b> Each is one ${D.square_hectares.toFixed(2)} ha square of forest it is paid to keep.`;
+      html = "<b>The grower's own plots</b>";
     } else {
       const runs = runsOf(chosen), run = runs[runs.length - 1];
-      // Beside the record, on a wide screen, the caption says what the picture shows. Alone, it says what happened.
-      html = `<span class="what">${P[chosen].id}${withWord(run.status)}<span>${runLasted(run)}</span></span>`
-        + `<span class="happened">${runSays(chosen, run)}</span>`
-        + `<span class="shows">One ${D.square_hectares.toFixed(2)} ha square of forest. The small amber and red squares are satellite alert pixels, about 28 m across.</span>`;
+      html = `<span class="what">${P[chosen].id}${withWord(run.status)}<span>${runLasted(run)}</span></span>`;
     }
-    if (picturesFailed) html += "<br><br>The satellite pictures did not load. The outlines and alerts are still exact.";
+    if (picturesFailed) html += "<br>Satellite pictures did not load";
     $("mapsays").innerHTML = $("undermap").innerHTML = html;
   }
 
