@@ -1,102 +1,97 @@
-# Standing
+<h1 align="center">Standing</h1>
 
-Pays growers each week for forest that can still be shown to be standing, on evidence anyone
-can recompute, without publishing which plot is whose.
+<p align="center">
+  <b>An AI agent that pays growers every Friday for forest still standing,<br>
+  and decides on Hedera what to do with the money in doubt.</b>
+</p>
 
-Built during ETHGlobal Agentic Markets, 3 to 10 December 2026, on
-[burin](https://pypi.org/project/burin-core/), a library that turns any piece of the Earth into
-equal-area squares and one checkable line.
+<p align="center">
+  <a href="https://hashscan.io/testnet/topic/0.0.11764591"><b>Live log on Hedera</b></a> ·
+  <a href="https://hashscan.io/testnet/transaction/0.0.11764196@1796571690.034859327">A swap on SaucerSwap</a> ·
+  <a href="https://pypi.org/project/burin-core/">Built on burin</a> ·
+  ETHGlobal Agentic Markets 2026
+</p>
 
-## The story this extends
+![A stopped plot in the Alto Mayo forest, with the confirmed clearing in red, the line the watcher published that Friday, and the grid of ten plots over fourteen Fridays](docs/hero.jpg)
 
-This is not our story. It is Conservation International's published account of the Alto Mayo
-Protected Forest in Peru, and we add one step to it.
+## The problem
 
-- Since the 1970s families have migrated into the forest and cleared it for small coffee farms.
-  Nearly 1,500 families live inside it.
-- In 2011 Conservation International and Peru's park service, SERNANP, began offering
-  agreements: a family stops clearing forest and gets training, seeds, fertiliser and access to
-  buyers of specialty coffee. About 1,211 agreements have been signed, roughly four families
-  in five.
-- In December 2014, 71 of those families met to form a co-op, COOPBAM. It has almost 400
-  members and has exported more than 1,500 tonnes of coffee. On 1 February 2025 five tonnes
-  left the port of Paita for Nagoya.
-- Conservation International reports deforestation there down 59 percent as of 2020.
+Inside Peru's Alto Mayo Protected Forest, about 1,200 families have signed the same deal since
+2011: stop clearing, and get help growing coffee the world will pay more for. Their co-op has
+shipped 1,500 tonnes. The deal rests on a promise that nobody outside can check week to week.
 
-Sources: [the account](https://www.conservation.org/blog/a-peruvian-forest-was-vanishing-coffee-and-a-communitys-trust-saved-it),
-[the co-op](https://peru.conservation.org/en/iniciativas/coopbam),
-[the shipment to Japan](https://peru.conservation.org/en/news/alto-mayo-protected-forest-coffee-makes-its-way-to-the-japanese-market).
+Satellites can check it, but their alerts are noisy. In three months here, 1,698 alert pixels
+were flagged as probable clearing. 433 were later confirmed. 218 simply went away.
 
-None of those pages says how anyone checks, week to week, that a promise not to clear was kept.
-Clearing has not stopped: the public forest-loss map shows 822 hectares lost inside the park
-from 2021 to 2025, and the park service reviewed 336 clearings there in 2026.
+- Stop paying at the first alert, and you punish a family whose forest is fine.
+- Keep paying until it is confirmed, and you pay for a clearing.
 
-## The step we add
+## What Standing does
 
-The same promise, checked every Friday against public satellite alerts and paid by the plot.
+Every Friday a watcher reads the public alerts and sorts every plot into one of three states.
 
-- A plot with no alert on it is **paid**.
-- A plot under an alert nobody has confirmed has its payment **held**, because in this forest
-  many alerts are never confirmed.
-- A plot with a confirmed clearing is **stopped**, and what was held goes back to the buyer.
-- The ground still standing is published each Friday as one line that anyone can recompute.
-- A grower can collect without saying which plot is theirs.
+| | State | What happens to the money |
+|---|---|---|
+| ✅ | **Paid** | No alert on the ground. The grower is paid. |
+| ⏸ | **Held** | An alert nobody has confirmed. The payment waits. |
+| ❌ | **Stopped** | A confirmed clearing. What was held goes back to the buyer. |
 
-The forest, the alerts and the park service's reviews are real public data. This is an
-independent project built on them.
+- **One line anyone can check.** [burin](https://pypi.org/project/burin-core/) cuts the forest
+  into 74,576 equal-area squares and turns the ground still standing into one fingerprint.
+  Take away one square, 156 metres across, and the line changes.
+- **Plots stay hidden.** A grower proves "one of my plots is on this week's ground" with a
+  two-kilobyte zero-knowledge proof. The buyer sees a tag, never a location.
+- **Real data.** University of Maryland alerts as published on each of 80 days, and 336
+  clearings reviewed by Peru's park service.
 
-## How this repository was made
+## The agent, live on Hedera
 
-- **There was a first draft.** From 3 to 5 December we built this as a run of prototypes in a
-  folder that was never under version control. On the evening of 5 December we set it down and
-  started again here.
-- **This is the second draft.** It is written fresh, in four passes: theory, architecture, a
-  skeleton with failing tests, then code. The first draft is read while writing and nothing of
-  ours is copied from it. Two things do come across: the public data it fetched, and its
-  results, which are the fixed values this draft has to reproduce.
-- **What the first draft taught us** is in [notes/first-draft.md](notes/first-draft.md).
-- **How AI was used.** Cameron Sajedi set the idea (paying growers for forest still standing, on
-  real Alto Mayo data), chose and cut the scope, turned down two earlier directions, and wrote
-  burin, the library underneath. The documents and code here were written with Claude Code,
-  Anthropic's coding agent, under that direction. The commit history shows the work at the
-  times it was done.
+![The watcher's topic on Hedera's consensus service](docs/hashscan.jpg)
 
-## Live on Hedera's test network
+The buyer's pool is in HBAR and growers are paid in a token of their choosing. Each Friday the
+watcher has a real decision: **how much of the pool to convert.** Money owed today must be
+converted. Money that is held might go to the grower, or back to the buyer, and converting it
+too early wastes a fee twice.
 
-The watcher is an AI agent with one decision to make each Friday, and it makes it on Hedera.
-
-- **The situation.** The buyer's pool is in HBAR. Growers are paid in a token of their choosing.
-  What is owed today has to be converted. What is held may go to the grower later, or back to
-  the buyer, and converting it now wastes two fees and a price risk if it goes back.
-- **The decision.** The watcher reads the Friday's ground, gets a live quote from SaucerSwap,
-  and asks a language model how much of the pool to convert now, with a reason for each held
-  plot drawn from what became of past alerts in this forest.
-- **The limits.** Code, not the model, holds the answer to limits: a cap on the amount, a cap on
-  slippage, a ceiling on price impact, never more than is owed plus held, and a stop switch.
-  Anything the limits changed is logged.
-- **The action.** It swaps that much HBAR on SaucerSwap V2.
-- **The trail.** The record (burin's two lines for that Friday), the decision with its brief and
-  reasons, and the swap are each written to a Hedera Consensus Service topic.
+1. **Publish.** The Friday's record, with burin's two lines, goes to a Hedera Consensus Service topic.
+2. **Quote.** A live price from SaucerSwap V2.
+3. **Decide.** A language model chooses how much to convert, with a reason for every held plot.
+4. **Guard.** Code holds that answer to limits the model cannot change: caps on amount, slippage
+   and price impact, one named pool, and a stop switch.
+5. **Act.** It swaps on SaucerSwap, and the decision, its reasons and the swap go on the same log.
 
 | | |
 |---|---|
 | The watcher's account | [0.0.11764196](https://hashscan.io/testnet/account/0.0.11764196) |
 | Its log | [topic 0.0.11764591](https://hashscan.io/testnet/topic/0.0.11764591) |
-| First record | [transaction](https://hashscan.io/testnet/transaction/0.0.11764196@1796571224.735526556) |
-| First decision | [transaction](https://hashscan.io/testnet/transaction/0.0.11764196@1796571250.252644836) |
-| First swap, 5 HBAR on SaucerSwap | [transaction](https://hashscan.io/testnet/transaction/0.0.11764196@1796571249.159157700) |
+| Fourteen Fridays | 14 records, 14 decisions, 14 swaps, 34 HBAR, 63 messages |
 
-### A season of decisions
+### The call it got right
 
-The watcher has run all fourteen Fridays on Hedera: 14 records, 14 decisions and
-14 swaps, 34 HBAR in all, in 63 messages on its log.
+For eleven Fridays the agent converted only what was owed and left held money in HBAR, because
+two alerts in three here end up confirmed and that money goes back to the buyer.
 
-- **It leaves held money alone.** For eleven Fridays it converted only what was owed, because
-  two alerts in three here end up confirmed and that money goes back to the buyer.
-- **Until the evidence changes.** On 20 November one plot had been held for twelve Fridays, far
-  longer than an alert takes to confirm. The model converted that plot's money early and left
-  the newer hold alone. Its reason, from the log: "Held 12 Fridays (84 days), about five times the 17-day median to confirm, so confirmation is now unlikely and the 3000 cents most likely goes to the grower, at only 1 bps impact today."
-- **It was right.** Two Fridays later that alert was gone and the grower was paid.
+On 20 November one plot had been held for twelve Fridays. The agent converted that plot's money
+early and left a newer hold alone:
+
+```
+Friday 2026-11-20
+2. Owed today $15.00 to 6 plots; held $32.50 for 2.
+   Live quote: 4.7500 HBAR buys 247.5081 SAUCE, price impact 1 bps.
+3. Asking the model...
+   held 0x23ec0c63: leave in HBAR. "Held only 1 Friday (7 days) against a 17-day median to
+     confirm and a 67% confirmation record, so it more likely returns to the buyer."
+   held 0x0e5210cc: convert now. "Held 12 Fridays (84 days), about five times the 17-day median
+     to confirm, so confirmation is now unlikely and the 3000 cents most likely goes to the grower."
+   After the limits: convert $45.00 at up to 50 bps. Nothing had to be changed.
+4. Swapping 4.5000 HBAR for at least 233.2885 SAUCE on SaucerSwap...
+   Done  https://hashscan.io/testnet/transaction/0.0.11764196@1796571690.034859327
+```
+
+**Two Fridays later that alert was gone, and the grower was paid.**
+
+<details>
+<summary><b>All fourteen Fridays, with every swap</b></summary>
 
 | Friday | Owed, converted | Held | The model's call on held money | Swap |
 |---|---|---|---|---|
@@ -115,43 +110,83 @@ The watcher has run all fourteen Fridays on Hedera: 14 records, 14 decisions and
 | 2026-11-27 | $15.00 | 2 plots | converted 1 of 2 held amounts | [4.75 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571727.938675293) |
 | 2026-12-04 | $50.00 | 1 plot | left all $7.50 in HBAR | [5 HBAR](https://hashscan.io/testnet/transaction/0.0.11764196@1796571249.159157700) |
 
-```
-node watcher/friday.mjs --dry        # a live quote and a real decision, nothing sent
-node watcher/friday.mjs              # the latest Friday, for real
-node watcher/friday.mjs 2026-10-02   # any Friday of the replay
-```
+</details>
 
-It needs `npm install` in `watcher/`, a test account in `.env` (see the top of
-`watcher/hedera.mjs`), and the Claude command line signed in, which is how the model is asked.
+### What Hedera's Smartest DeFi Agent track asks for
 
-## Status
-
-| Part | State |
+| Asked for | Here |
 |---|---|
-| Theory and architecture | Written: [THEORY.md](THEORY.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
-| The core: ground, evidence, a Friday, money, the record | Written and tested |
-| The three sources of evidence | Written and tested against the real files |
-| The replay of fourteen Fridays | Runs, and matches the first draft to the cent |
-| The hidden claim | Written and tested: the circuit, its tree, making and checking a claim |
-| The grower's claims for the fourteen Fridays | Made and checked: 101, with 24 reused, as in the first draft |
-| The page | Written. Open `out/index.html` after building it |
-| The watcher on Hedera: its record, its decision and its swap, each on a public log | Runs on the test network |
+| An AI agent that decides on and executes a DeFi action | A model decides the conversion; the agent swaps on SaucerSwap V2 |
+| Live data | Real satellite alerts, and a live quote before every swap |
+| Guardrails | Limits in code that clamp the model's answer, logged when they bite |
+| An audit trail on the Consensus Service | Every record, decision and swap, on one topic |
 
-## Running it
+## Hidden plots
+
+![The buyer's view: tags in place of plots, and the two regions a claim reveals](docs/buyer.jpg)
+
+The buyer's view of the same week. Each plot is a tag that stays the same every Friday, so no
+plot can be paid twice, and nothing says where it is. Each claim is a PLONK proof, 2,100 bytes,
+made in about fifteen seconds on a laptop and checked in 13 milliseconds. All 125 of the
+season's claims are made and checked.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Satellite alerts<br/>and park service reviews"] --> W["The watcher"]
+  W -->|"burin: standing ground<br/>as one line"| H[("Hedera<br/>Consensus Service")]
+  G["A grower's agent"] -->|"hidden claim<br/>2 kB proof"| W
+  W --> M{"Model decides<br/>how much to convert"}
+  M --> L["Limits in code"]
+  L --> S["Swap on<br/>SaucerSwap V2"]
+  S --> H
+```
+
+| Built with | For |
+|---|---|
+| **Hedera Consensus Service** | the watcher's public log |
+| **Hedera Token Service** and **SaucerSwap V2** | the growers' token, and the swap |
+| **burin-core** | equal-area squares, the fingerprint, and proofs of what changed |
+| **circom** and **snarkjs** (PLONK) | the hidden claim |
+| **Claude** | the model the watcher asks |
+
+## By the numbers
+
+| | |
+|---|---|
+| 14 | real Fridays, 4 September to 4 December 2026 |
+| 74,576 | squares in the park, 2.44 hectares each |
+| 62 + 13 | tests in Python and JavaScript, all passing |
+| 125 | hidden claims made and checked |
+| 14 | swaps on Hedera, each with its reason on the log |
+
+## Run it
 
 ```
-uv run pytest                  # 62 tests, including that this draft matches the first
-uv run python -m replay.run    # fourteen Fridays, written to out/
-uv run python -m replay.build  # the page, written to out/index.html
+uv run pytest                    # 62 tests
+uv run python -m replay.run      # fourteen Fridays, written to out/
+uv run python -m replay.build    # the page, at out/index.html
+
+node watcher/friday.mjs --dry    # a live quote and a real decision, nothing sent
+node watcher/friday.mjs          # the latest Friday, for real, on Hedera's test network
 ```
 
-The hidden claims need a compiler and a setup file that are not in this repository;
-`hidden/setup.sh` says where to get them.
+The watcher needs `npm install` in `watcher/`, a test account in `.env`, and the Claude
+command line. The hidden claims need a compiler and a setup file; `hidden/setup.sh` says where
+to get them.
 
-```
-cd hidden && npm install && ./setup.sh && npm test   # the circuit and its tests
-node replay/claims.mjs                               # the fourteen Fridays' claims, about 13 minutes
-```
+## The story it extends
+
+The Alto Mayo agreements are Conservation International's work with Peru's park service, told in
+[its own account](https://www.conservation.org/blog/a-peruvian-forest-was-vanishing-coffee-and-a-communitys-trust-saved-it).
+Standing is an independent project that adds one step: the same promise, checked every Friday
+and paid by the plot.
+
+## How it was built
+
+Theory first, then architecture, then tests, then code, one concept per commit.
+[THEORY.md](THEORY.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [the process](notes/process.md)
 
 ## Next
 
