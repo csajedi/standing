@@ -99,9 +99,14 @@ node watcher/friday.mjs 2026-10-02   # any Friday of the replay
 It needs `npm install` in `watcher/`, a test account in `.env` (see the top of
 `watcher/hedera.mjs`), and the Claude command line signed in, which is how the model is asked.
 
-What this is not, yet: the swapped token stays in the watcher's account, because the growers
-have no accounts on Hedera here. The Fridays are the replay's, run on 6 December, and the
-money is test money in which one dollar stands for a tenth of an HBAR.
+What this is not, yet:
+
+- The swapped token stays in the watcher's account, because the growers have no accounts on
+  Hedera here.
+- The Fridays are the replay's, run one after another on 6 December. Only the decision for
+  4 December saw nothing later than its own day. The earlier Fridays were given the season's
+  whole tally of what became of past alerts, which they could not have known at the time.
+- The money is test money, in which one dollar stands for a tenth of an HBAR.
 
 ## Status
 
