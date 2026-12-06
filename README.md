@@ -46,9 +46,7 @@ Every Friday a watcher reads the public alerts and sorts every plot into one of 
 
 ## The agent, live on Hedera
 
-![The watcher's topic on Hedera's consensus service](docs/hashscan.jpg)
-
-The buyer's pool is in HBAR and growers are paid in a token of their choosing. Each Friday the
+<!--HASHSCAN-->The buyer's pool is in HBAR and growers are paid in a token of their choosing. Each Friday the
 watcher has a real decision: **how much of the pool to convert.** Money owed today must be
 converted. Money that is held might go to the grower, or back to the buyer, and converting it
 too early wastes a fee twice.
@@ -127,8 +125,8 @@ Friday 2026-11-20
 
 The buyer's view of the same week. Each plot is a tag that stays the same every Friday, so no
 plot can be paid twice, and nothing says where it is. Each claim is a PLONK proof, 2,100 bytes,
-made in about fifteen seconds on a laptop and checked in 13 milliseconds. All 125 of the
-season's claims are made and checked.
+made in about fifteen seconds on a laptop and checked in 13 milliseconds. 101 proofs cover
+all 125 claims of the season.
 
 ## How it works
 
@@ -158,7 +156,7 @@ flowchart LR
 | 14 | real Fridays, 4 September to 4 December 2026 |
 | 74,576 | squares in the park, 2.44 hectares each |
 | 62 + 13 | tests in Python and JavaScript, all passing |
-| 125 | hidden claims made and checked |
+| 101 | zero-knowledge proofs made and checked |
 | 14 | swaps on Hedera, each with its reason on the log |
 
 ## Run it
