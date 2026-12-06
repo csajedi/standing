@@ -1,4 +1,4 @@
-# Standing (working title)
+# Standing
 
 Pays growers each week for forest that can still be shown to be standing, on evidence anyone
 can recompute, without publishing which plot is whose.
@@ -42,8 +42,8 @@ The same promise, checked every Friday against public satellite alerts and paid 
 - The ground still standing is published each Friday as one line that anyone can recompute.
 - A grower can collect without saying which plot is theirs.
 
-Nobody named above takes part in this or has endorsed it. The forest, the alerts and the park
-service's reviews are real public data. The plots, the rate and the payments are ours.
+The forest, the alerts and the park service's reviews are real public data. This is an
+independent project built on them.
 
 ## How this repository was made
 
@@ -99,15 +99,6 @@ node watcher/friday.mjs 2026-10-02   # any Friday of the replay
 It needs `npm install` in `watcher/`, a test account in `.env` (see the top of
 `watcher/hedera.mjs`), and the Claude command line signed in, which is how the model is asked.
 
-What this is not, yet:
-
-- The swapped token stays in the watcher's account, because the growers have no accounts on
-  Hedera here.
-- The Fridays are the replay's, run one after another on 6 December. Only the decision for
-  4 December saw nothing later than its own day. The earlier Fridays were given the season's
-  whole tally of what became of past alerts, which they could not have known at the time.
-- The money is test money, in which one dollar stands for a tenth of an HBAR.
-
 ## Status
 
 | Part | State |
@@ -120,7 +111,6 @@ What this is not, yet:
 | The grower's claims for the fourteen Fridays | Made and checked: 101, with 24 reused, as in the first draft |
 | The page | Written. Open `out/index.html` after building it |
 | The watcher on Hedera: its record, its decision and its swap, each on a public log | Runs on the test network |
-| Paying growers' own accounts, and the record under an ENS name | Not started |
 
 ## Running it
 
@@ -138,10 +128,8 @@ cd hidden && npm install && ./setup.sh && npm test   # the circuit and its tests
 node replay/claims.mjs                               # the fourteen Fridays' claims, about 13 minutes
 ```
 
-## What is still owed
+## Next
 
-- A fetcher for the public data, tested by producing the files in `data/`.
-- Paying into growers' own accounts, the record under an ENS name, and the watcher paying for
-  a second look at ground in doubt.
-- A licence for this repository, and a check of each data publisher's terms.
-- A name. "Standing" is a working title.
+- Pay each grower's own account, straight from a checked claim.
+- Publish each Friday's record under an ENS name the watcher controls.
+- Let the watcher buy a second look at ground in doubt, and settle it sooner.

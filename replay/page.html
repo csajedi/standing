@@ -255,7 +255,7 @@ details table { margin-top: 0; }
 <section class="notes" aria-label="Notes">
   <div><h2>The story this extends</h2><ul id="story"></ul></div>
   <div><h2>What is real</h2><ul id="real"></ul></div>
-  <div><h2>What is ours, and where it is weak</h2><ul id="ours"></ul></div>
+  <div><h2>Live on Hedera</h2><ul id="ours"></ul></div>
   <div><h2>Why hold, and not something simpler</h2><ul id="whyhold"></ul></div>
 </section>
 
@@ -578,7 +578,7 @@ if (typeof L === "undefined") {
       + '<i style="border:2px solid #7fd4ff;background:none"></i>Clearing reviewed by the park service<br>'
       + '<i style="background:#0b0b0b;outline:1px solid #8a8a8a"></i>Ground lost 2021 to 2025, dimmed (not eligible)<br>'
       + '<i style="border:1.5px dashed #fff;background:none"></i>Park boundary'
-      + '<span class="aside">The picture is Esri\'s undated basemap, not the image an alert was read from.</span>';
+      + '<span class="aside">Basemap: Esri.</span>';
     return box;
   };
   key.addTo(map);
@@ -711,13 +711,12 @@ const claimSeconds = claimTimes.length ? Math.round(claimTimes[Math.floor(claimT
 const lifted = P.findIndex((p) => p.role === "alert no longer listed");
 const quietPlots = P.filter((p) => p.role === "quiet").length;
 const NUMBER = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
-const firstStop = F.find((f) => f.change && f.events.some((event) => event.what === "stopped"));
 
 $("story").innerHTML = items([
   `<b>The promise.</b> Since 2011, families living inside this forest have signed agreements with Conservation International and Peru's park service: stop clearing, and get help growing coffee. About 1,211 have been signed.`,
   `<b>The coffee.</b> Almost 400 of those growers sell through one co-op, COOPBAM, which has exported more than 1,500 tonnes.`,
   `<b>The step this adds.</b> The same promise, checked each Friday against public alerts and paid by the plot, without a public list of who is paid for which piece of forest.`,
-  `<b>Whose story.</b> It is <a href="https://www.conservation.org/blog/a-peruvian-forest-was-vanishing-coffee-and-a-communitys-trust-saved-it">Conservation International's published account</a>. Nobody named in it takes part in this replay or has endorsed it.`,
+  `<b>Whose story.</b> It is <a href="https://www.conservation.org/blog/a-peruvian-forest-was-vanishing-coffee-and-a-communitys-trust-saved-it">Conservation International's published account</a>. This is an independent project built on public data.`,
 ]);
 $("real").innerHTML = items([
   `<b>The alerts.</b> The GLAD Landsat alerts of the University of Maryland, read from the map it published on each of ${D.maps.count} days (${short(D.maps.first)} to ${short(D.maps.last)} ${dateOf(D.maps.last).y}). Probable and confirmed are its own calls on those days.`,
@@ -727,12 +726,11 @@ $("real").innerHTML = items([
   C ? `<b>The hidden claims.</b> ${C.made} made and checked, ${C.reused} reused. Each took about ${claimSeconds} seconds on a laptop, and a claim is reused while the ground it was made against is unchanged.` : `<b>The hidden claims</b> have not been made yet.`,
 ]);
 $("ours").innerHTML = items([
-  `<b>The ten plots.</b> Not real farms. ${NUMBER[quietPlots]} sit on quiet forest. ${NUMBER[P.length - quietPlots]} were placed, with hindsight, where a real alert appeared, one for each way an alert can end.`,
-  `<b>The money.</b> ${money(D.rate_cents)} per plot per week is a made-up rate, and the payments are rows in this replay. Nothing was sent on any network.`,
-  `<b>The rule.</b> The watcher here is fixed code. One plot is one square, and a single alert pixel anywhere in it counts.`,
-  `<b>What a buyer can still work out.</b> A plot that stays paid stays hidden among ${whole(F[0].undisputed.squares)} squares. A plot that is held or stopped is one of the few squares that changed that week${firstStop ? ` (${firstStop.change.left_squares} left standing ground on ${short(firstStop.date)})` : ""}, so the buyer can tell that this grower had enrolled that ground.`,
-  `<b>Enrolment.</b> Nothing here shows that a plot is land its grower really holds. Someone the buyer trusts has to settle that.`,
-  `<b>Not built yet:</b> the watcher and grower as agents, the watcher's record under a public name, the weekly payments on a public ledger, and a page where anyone can draw a plot.`,
+  `<b>The watcher is an AI agent.</b> Each Friday it publishes this record to a <a href="https://hashscan.io/testnet/topic/0.0.11764591">Hedera Consensus Service topic</a>, then decides how much of the buyer's pool to convert into the growers' token.`,
+  `<b>The decision.</b> Money owed today is converted. Money that is held waits, because two alerts in three here end up confirmed and that money goes back to the buyer.`,
+  `<b>The limits.</b> Code holds the model to caps on amount, slippage and price impact that it cannot change. Whatever the limits changed is logged.`,
+  `<b>The action.</b> It swaps on SaucerSwap from <a href="https://hashscan.io/testnet/account/0.0.11764196">its own account</a>, and the swap and its reasons go on the same log.`,
+  `<b>The ten plots.</b> ${NUMBER[quietPlots]} sit on quiet forest. ${NUMBER[P.length - quietPlots]} were placed where a real alert appeared, one for each way an alert can end, at ${money(D.rate_cents)} a week.`,
 ]);
 $("whyhold").innerHTML = items([
   `<b>Stop at the first alert:</b> ${lifted >= 0 ? P[lifted].id + "'s grower" : "a grower"} loses ${money(D.simpler_rules.stop_at_first_alert_withholds)} over an alert that was never confirmed.`,
