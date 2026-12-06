@@ -46,7 +46,9 @@ Every Friday a watcher reads the public alerts and sorts every plot into one of 
 
 ## The agent, live on Hedera
 
-<!--HASHSCAN-->The buyer's pool is in HBAR and growers are paid in a token of their choosing. Each Friday the
+![The watcher's log on Hedera: a swap on SaucerSwap, and under it the model's decision with a reason for each held plot](docs/hashscan.jpg)
+
+The buyer's pool is in HBAR and growers are paid in a token of their choosing. Each Friday the
 watcher has a real decision: **how much of the pool to convert.** Money owed today must be
 converted. Money that is held might go to the grower, or back to the buyer, and converting it
 too early wastes a fee twice.
