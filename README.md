@@ -55,9 +55,53 @@ service's reviews are real public data. The plots, the rate and the payments are
   ours is copied from it. Two things do come across: the public data it fetched, and its
   results, which are the fixed values this draft has to reproduce.
 - **What the first draft taught us** is in [notes/first-draft.md](notes/first-draft.md).
-- **AI wrote most of it.** The documents and code are written with Claude Code, Anthropic's
-  coding agent, directed by Cameron Sajedi. The commit history shows the work at the times it
-  was done.
+- **How AI was used.** Cameron Sajedi set the idea (paying growers for forest still standing, on
+  real Alto Mayo data), chose and cut the scope, turned down two earlier directions, and wrote
+  burin, the library underneath. The documents and code here were written with Claude Code,
+  Anthropic's coding agent, under that direction. The commit history shows the work at the
+  times it was done.
+
+## Live on Hedera's test network
+
+The watcher is an AI agent with one decision to make each Friday, and it makes it on Hedera.
+
+- **The situation.** The buyer's pool is in HBAR. Growers are paid in a token of their choosing.
+  What is owed today has to be converted. What is held may go to the grower later, or back to
+  the buyer, and converting it now wastes two fees and a price risk if it goes back.
+- **The decision.** The watcher reads the Friday's ground, gets a live quote from SaucerSwap,
+  and asks a language model how much of the pool to convert now, with a reason for each held
+  plot drawn from what became of past alerts in this forest.
+- **The limits.** Code, not the model, holds the answer to limits: a cap on the amount, a cap on
+  slippage, a ceiling on price impact, never more than is owed plus held, and a stop switch.
+  Anything the limits changed is logged.
+- **The action.** It swaps that much HBAR on SaucerSwap V2.
+- **The trail.** The record (burin's two lines for that Friday), the decision with its brief and
+  reasons, and the swap are each written to a Hedera Consensus Service topic.
+
+| | |
+|---|---|
+| The watcher's account | [0.0.11764196](https://hashscan.io/testnet/account/0.0.11764196) |
+| Its log | [topic 0.0.11764591](https://hashscan.io/testnet/topic/0.0.11764591) |
+| First record | [transaction](https://hashscan.io/testnet/transaction/0.0.11764196@1796571224.735526556) |
+| First decision | [transaction](https://hashscan.io/testnet/transaction/0.0.11764196@1796571250.252644836) |
+| First swap, 5 HBAR on SaucerSwap | [transaction](https://hashscan.io/testnet/transaction/0.0.11764196@1796571249.159157700) |
+
+On that first run, for Friday 4 December, the model chose to convert the $50.00 owed and to
+leave the $7.50 held in HBAR, because 67 percent of past alerts here were confirmed and money
+that goes back to the buyer would have paid the pool's fee twice.
+
+```
+node watcher/friday.mjs --dry        # a live quote and a real decision, nothing sent
+node watcher/friday.mjs              # the latest Friday, for real
+node watcher/friday.mjs 2026-10-02   # any Friday of the replay
+```
+
+It needs `npm install` in `watcher/`, a test account in `.env` (see the top of
+`watcher/hedera.mjs`), and the Claude command line signed in, which is how the model is asked.
+
+What this is not, yet: the swapped token stays in the watcher's account, because the growers
+have no accounts on Hedera here. The Fridays are the replay's, run on 6 December, and the
+money is test money in which one dollar stands for a tenth of an HBAR.
 
 ## Status
 
@@ -70,7 +114,8 @@ service's reviews are real public data. The plots, the rate and the payments are
 | The hidden claim | Written and tested: the circuit, its tree, making and checking a claim |
 | The grower's claims for the fourteen Fridays | Made and checked: 101, with 24 reused, as in the first draft |
 | The page | Written. Open `out/index.html` after building it |
-| Publishing under a name, paying on a ledger, the watcher's decision | Not started, and not yet specified |
+| The watcher on Hedera: its record, its decision and its swap, each on a public log | Runs on the test network |
+| Paying growers' own accounts, and the record under an ENS name | Not started |
 
 ## Running it
 
@@ -91,8 +136,7 @@ node replay/claims.mjs                               # the fourteen Fridays' cla
 ## What is still owed
 
 - A fetcher for the public data, tested by producing the files in `data/`.
-- The three live parts, each of which needs a section in THEORY.md before it gets code:
-  publishing the record under a name, paying on a public ledger, and the watcher's decision to
-  pay for a second look.
+- Paying into growers' own accounts, the record under an ENS name, and the watcher paying for
+  a second look at ground in doubt.
 - A licence for this repository, and a check of each data publisher's terms.
 - A name. "Standing" is a working title.
